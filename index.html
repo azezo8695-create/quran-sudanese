@@ -68,7 +68,7 @@ select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);b
 /* hifz memorization */
 .hrow{display:flex;gap:8px}.hrow>*{flex:1}
 .hrow label{font-size:14px;color:var(--mut)}
-.hayah{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:10px;line-height:2.2;font-size:22px}
+.hayah{color:var(--ink);font-family:'Scheherazade New',serif;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:10px;line-height:2.2;font-size:22px}
 .hayah.mem{border-color:var(--gold)}
 .hword{cursor:pointer;border-radius:6px;padding:0 2px}
 .hword.hide{color:transparent;background:var(--line);text-shadow:none;user-select:none}
@@ -470,14 +470,15 @@ function renderHifz(){
  '<select id="hSurah" onchange="hifzPick()">'+opts+'</select>'+
  '<div class="hrow"><div><label>من آية</label><input id="hFrom" type="number" inputmode="numeric" min="1" value="'+hifzFrom+'"></div>'+
  '<div><label>إلى آية</label><input id="hTo" type="number" inputmode="numeric" min="1" value="'+hifzTo+'"></div></div>'+
- '<button class="bigbtn" onclick="hifzShow()">عرض الآيات للحفظ</button>'+
+ '<button class="bigbtn" onclick="hifzShow(true)">عرض الآيات للحفظ</button>'+
  '<button class="bigbtn ghost" onclick="playSurah(hifzSurah)">▶ استمع لتلاوة السورة كاملة وكرر معها</button>'+
  '<div class="sub">ملاحظة: الصوت ملف السورة كاملة، فاستمع للسورة وكرر الآيات المختارة بنفسك.</div>'+
+ '<div id="hAyahs"></div>'+
  '<div style="margin-top:10px"><b>تقدمك في سورة '+(s?s.name:'')+': '+pct+'%</b><div class="pbar"><i style="width:'+pct+'%"></i></div></div>'+
  '<div class="hrow"><button class="hbtn" onclick="hifzHide(1)">🙈 إخفاء تدريجي</button>'+
  '<button class="hbtn" onclick="hifzHide(-99)">👁 إظهار الكل</button></div>'+
  '<div class="sub" id="hLevelTxt"></div></div>'+
- '<div id="hAyahs"></div><div id="hReview"></div>';
+ '<div id="hReview"></div>';
  hifzShow();renderReview();}
 function hifzPick(){hifzSurah=+document.getElementById('hSurah').value;
  localStorage.setItem('hifzSurah',hifzSurah);hifzFrom=1;hifzTo=Math.min(5,S[hifzSurah-1].ayahs.length);hifzLevel=0;renderHifz();}
@@ -488,7 +489,7 @@ function hifzClamp(){var s=S[hifzSurah-1],max=s?s.ayahs.length:1;
  if(f)f.value=hifzFrom;if(t)t.value=hifzTo;}
 function hifzWordHidden(level,idx){ /* 0=ظاهر،1=كلمة وكلمة،2=الكل عدا الأولى،3=الكل */
  if(level<=0)return false;if(level===1)return idx%2===1;if(level===2)return idx>0;return true}
-function hifzShow(){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hifzLoad(),out='';
+function hifzShow(scroll){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hifzLoad(),out='';
  for(var a=hifzFrom;a<=hifzTo;a++){
   var words=s.ayahs[a-1].split(/\s+/).filter(Boolean);
   var wh=words.map(function(w,i){
@@ -497,7 +498,7 @@ function hifzShow(){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hifzLoad
   out+='<div class="hayah'+(mem?' mem':'')+'" id="hayah'+a+'">'+wh+' <span class="ano">﴿'+a+'﴾</span>'+
    '<div class="hmeta"><span class="ano">آية '+a+'</span>'+
    '<button class="hbtn'+(mem?' on':'')+'" onclick="hifzToggleMem('+a+')">'+(mem?'✓ محفوظة':'علّمها محفوظة')+'</button></div></div>';}
- document.getElementById('hAyahs').innerHTML=out;hifzLevelTxt();}
+ var box=document.getElementById('hAyahs');if(box){box.innerHTML=out;if(scroll&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'start'});}hifzLevelTxt();}
 function hifzLevelTxt(){var t=document.getElementById('hLevelTxt');if(!t)return;
  t.textContent=['الكلمات كلها ظاهرة — اقرأ وكرر','إخفاء كلمة وكلمة — اضغط المخفية لإظهارها','مخفية كلها إلا أول كلمة — سمّع من ذاكرتك','مخفية كلها — تسميع كامل من الذاكرة'][hifzLevel];}
 function hifzHide(d){hifzLevel=d<0?0:Math.min(3,hifzLevel+d);hifzShow();}
