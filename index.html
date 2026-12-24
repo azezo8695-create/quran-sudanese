@@ -34,10 +34,10 @@ input{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);ba
 .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .bar button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:16px;cursor:pointer}
 #surahTitle{flex:1;text-align:center;font-size:22px;font-weight:bold}
-#text{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;line-height:2.3;text-align:justify;font-family:'Scheherazade New',serif}
+#text{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;line-height:2.3;text-align:justify;font-family:'Scheherazade New',serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 header h1,#surahTitle,#pSurah,.card .nm,.hero .nextName,.monthbar b,.hayah,.dhikr b{font-family:'Scheherazade New',serif}
 .hayah{line-height:2.4}
-.ayah{cursor:pointer}.ayah.mark{background:rgba(201,162,39,.28);border-radius:6px}
+.ayah{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ayah.mark{background:rgba(201,162,39,.28);border-radius:6px}
 .ano{color:var(--acc);font-weight:bold}
 /* player */
 #playerScr{text-align:center}
@@ -487,20 +487,32 @@ function showAyahPanel(s,a){
   '<div class="sub">'+readerPosTxt(s,a)+'</div>'+
   '<div class="tafsir"><b>التفسير الميسّر:</b> '+t+'</div>'+
   '<button class="bigbtn" id="ayahListenBtn" onclick="listenAyah('+s+','+a+')">🎧 استمع بصوت القارئ</button>'+
-  '<div class="sub">الصوت ملف السورة كاملة بصوت القارئ نفسه، ما آية منفصلة ولا صوت آلي — حتسمع السورة من أولها وتتابع لحدي الآية دي.</div>'+
+  '<div class="sub">الصوت بصوت القارئ نفسه من ملف تلاوة السورة، وحيبدأ من موضع قريب من الآية دي. ما في أي صوت آلي في التطبيق.</div>'+
   '<button class="bigbtn" onclick="shareAyahImage('+s+','+a+')">🖼 مشاركة الآية كصورة</button>'+
   '<button class="bigbtn ghost" onclick="document.getElementById(\'ayahPanel\').style.display=\'none\'">إغلاق</button>';
  p.scrollIntoView({block:'nearest'});}
-var ayahListenSurah=0;
+var ayahListenSurah=0,ayahListenAyah=0;
+/* موضع الآية التقريبي داخل ملف تلاوة السورة بحسب طول الآيات قبلها،
+   حتى يبدأ صوت القارئ نفسه من قرب الآية المطلوبة لا من أول السورة. */
+function ayahSeekRatio(s,a){var ay=S[s-1].ayahs,before=0,total=0;
+ for(var i=0;i<ay.length;i++){var len=ay[i].length+1;total+=len;if(i<a-1)before+=len;}
+ return total?Math.min(0.99,before/total):0;}
 function listenAyah(s,a){var b=document.getElementById('ayahListenBtn');
- if(ayahListenSurah===s&&audio.src){if(audio.paused){stopKhatm();audio.play();if(b)b.textContent='⏸ إيقاف مؤقت';}
+ if(ayahListenSurah===s&&ayahListenAyah===a&&audio.src){
+  if(audio.paused){stopKhatm();audio.play();if(b)b.textContent='⏸ إيقاف مؤقت';}
   else{audio.pause();if(b)b.textContent='🎧 استمع بصوت القارئ';}return;}
- saveListenPos();stopKhatm();cur=s;ayahListenSurah=s;
- pendingResume=listenPosLoad()[s]||0;pendingSeekRatio=-1;
- audio.src='https://archive.org/download/'+RECITERS[RECITER].item+'/'+pad(s)+'.mp3';var ap=audio.play();if(ap&&ap.catch)ap.catch(function(){alert('التلاوة بث وتحتاج نت — تأكد من الاتصال وحاول تاني')});
+ stopKhatm();cur=s;ayahListenSurah=s;ayahListenAyah=a;
+ pendingResume=0;pendingSeekRatio=ayahSeekRatio(s,a);
+ if(!audio.src||audio.getAttribute('data-surah')!==RECITER+'/'+s){
+  audio.setAttribute('data-surah',RECITER+'/'+s);
+  audio.src='https://archive.org/download/'+RECITERS[RECITER].item+'/'+pad(s)+'.mp3';}
+ var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});
  if(audio.readyState>=1)applyPendingSeek();
  document.getElementById('pSurah').textContent='سورة '+S[s-1].name;
  if(b)b.textContent='⏸ إيقاف مؤقت';}
+/* منع قائمة الضغط المطول/تحديد النص داخل المصحف حتى لا يفتح قارئ النظام الصوتي */
+document.addEventListener('contextmenu',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('#text'))e.preventDefault();});
 function shareAyahImage(s,a){
  var text=S[s-1].ayahs[a-1],ref='سورة '+S[s-1].name+' — آية '+a;
  var c=document.createElement('canvas');c.width=1080;c.height=1080;var x=c.getContext('2d');
@@ -664,7 +676,7 @@ function applyPendingSeek(){if(pendingSeekRatio>=0&&audio.duration){
   var rn=document.getElementById('resumeNote');
   if(rn)rn.textContent='⏱ أكملت من حيث وقفت — '+fmt(pendingResume);}
  pendingResume=0;updateWave();}
-function playSurah(n){if(!inRange(n)||!S[n-1])return;saveListenPos();stopKhatm();cur=n;ayahListenSurah=0;
+function playSurah(n){if(!inRange(n)||!S[n-1])return;saveListenPos();stopKhatm();cur=n;ayahListenSurah=0;ayahListenAyah=0;audio.setAttribute('data-surah',RECITER+'/'+n);
  pendingResume=listenPosLoad()[n]||0;pendingSeekRatio=-1;
  var rn=document.getElementById('resumeNote');if(rn)rn.textContent='';
  audio.src='https://archive.org/download/'+RECITERS[RECITER].item+'/'+pad(n)+'.mp3';var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){alert('التلاوة بث وتحتاج نت — تأكد من الاتصال وحاول تاني')});
@@ -781,7 +793,7 @@ audio.onpause=function(){document.getElementById('playBtn').textContent='▶';sa
 audio.onloadedmetadata=function(){applyPendingSeek();};
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveListenPos();});
 window.addEventListener('pagehide',function(){saveListenPos();});
-audio.onended=function(){clearListenPos(cur);if(ayahListenSurah){ayahListenSurah=0;var b=document.getElementById('ayahListenBtn');if(b)b.textContent='🎧 استمع بصوت القارئ';return;}if(repeat){audio.currentTime=0;audio.play();}else step(1);};
+audio.onended=function(){clearListenPos(cur);if(ayahListenSurah){ayahListenSurah=0;ayahListenAyah=0;var b=document.getElementById('ayahListenBtn');if(b)b.textContent='🎧 استمع بصوت القارئ';return;}if(repeat){audio.currentTime=0;audio.play();}else step(1);};
 audio.ontimeupdate=function(){if(!audio.duration)return;updateWave();
  var now=Date.now();if(now-lastPosSave>5000){lastPosSave=now;saveListenPos();}};
 
