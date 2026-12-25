@@ -1,9 +1,9 @@
 /* قرآن كريم — قراء سودانية: PWA service worker */
-var CACHE='quran-sudanese-v6';
-var SHELL=['.','index.html','manifest.webmanifest','quran.js','nawawi.js',
+var CACHE='quran-sudanese-v9';
+var SHELL=['.','index.html','manifest.webmanifest','quran.js','tafsir.js','nawawi.js','timings.js',
  'ScheherazadeNew-Regular.ttf','ScheherazadeNew-Bold.ttf',
- 'icon-192.png','icon-512.png','apple-touch-icon.png','salli_ala_muhammad.mp3',
- 'friday_salawat.mp3'];
+ 'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',
+ 'salli_ala_muhammad.mp3','friday_salawat.mp3','khatm_alzain.m4a'];
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);})
   .then(function(){return self.skipWaiting();}));});
@@ -15,9 +15,10 @@ self.addEventListener('fetch',function(e){
  var url=new URL(e.request.url);
  if(e.request.method!=='GET')return;
  if(url.origin!==self.location.origin)return; /* تلاوة archive.org: بث مباشر بالنت */
+ if(e.request.headers.has('range'))return; /* طلبات Range للصوت: شبكة مباشرة، لا تخزين 206 */
  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(hit){
   var net=fetch(e.request).then(function(res){
-   if(res&&res.ok){var copy=res.clone();
+   if(res&&res.status===200){var copy=res.clone();
     caches.open(CACHE).then(function(c){c.put(e.request,copy);});}
    return res;}).catch(function(){return hit;});
   return hit||net;}));});
