@@ -300,7 +300,7 @@ body{background:
  radial-gradient(600px 360px at 0% 10%,rgba(15,122,95,.25),transparent 55%),
  linear-gradient(180deg,#06231a,#04150f 55%,#030d09);color:var(--ink)}
 header{margin:14px 14px 0;border:2px solid var(--gold);border-radius:160px 160px 26px 26px;
- padding:44px 18px 0;text-align:center;
+ padding:24px 18px 0;text-align:center;
  background:
  radial-gradient(420px 220px at 50% 0%,rgba(232,201,106,.28),transparent 65%),
  radial-gradient(rgba(232,201,106,.13) 1.2px,transparent 1.2px),
@@ -311,6 +311,8 @@ header h1{font-size:46px;color:var(--gold2);
  text-shadow:0 2px 0 rgba(0,0,0,.4),0 6px 26px rgba(232,201,106,.35)}
 header p{color:#e9dcb4;font-size:16px}
 header svg{opacity:.85}
+.reciterPhoto{width:118px;height:118px;border-radius:50%;object-fit:cover;object-position:center top;border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(232,201,106,.25),0 12px 30px rgba(0,0,0,.45);display:block;margin:0 auto 10px;background:#06382e}
+.headerReciter{color:var(--gold2);font-size:19px;font-weight:bold;margin-top:2px}
 .wrap{padding-top:16px}
 .tab{background:linear-gradient(165deg,#0c3125,#07231a);color:#e9dcb4;
  border:1px solid rgba(201,162,39,.55)}
@@ -402,7 +404,7 @@ input::placeholder{color:#93a894}
 #hListenBar .st{font-weight:bold;text-align:center;line-height:1.8}
 .hayah.playing{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(232,201,106,.55)}
 .recRow{display:flex;gap:8px;margin:14px 0 2px}.recBtn{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 4px;font-size:16px;font-weight:bold;cursor:pointer}.recBtn.on{border-color:var(--gold);background:var(--acc);color:#fff}</style></head><body>
-<header id="appHeader"><h1>قرآن كريم</h1><p>المصحف كاملاً — أحمد محمد الطاهر ومحمد عثمان حاج علي — التلاوة بث بالنت</p>
+<header id="appHeader"><img class="reciterPhoto" id="reciterPhoto" src="reciter-ahmed.jpg" alt="الشيخ أحمد محمد الطاهر"><h1>قرآن كريم</h1><div class="headerReciter" id="headerReciter">بصوت الشيخ أحمد محمد الطاهر</div><p>المصحف كاملاً — أحمد محمد الطاهر ومحمد عثمان حاج علي — التلاوة بث بالنت</p>
 <svg viewBox="0 0 400 64" preserveAspectRatio="none"><path fill="rgba(0,0,0,.35)" d="M0,64 L0,44 L28,44 L28,26 L34,26 L38,12 L42,26 L48,26 L48,44 L120,44 L120,38 Q150,10 180,38 L180,44 L220,44 L220,38 Q250,10 280,38 L280,44 L352,44 L352,26 L358,26 L362,12 L366,26 L372,26 L372,44 L400,44 L400,64 Z"/><circle cx="200" cy="14" r="7" fill="#c9a227"/></svg></header>
 <div class="wrap">
 <div id="home">
@@ -690,10 +692,11 @@ function mark(s,a){localStorage.setItem('bookmark',JSON.stringify({s:s,a:a}));
 function showAyahPanel(s,a,panelId){
  var p=document.getElementById(panelId||'ayahPanel');if(!p||!S[s-1])return;
  var t=(window.TAFSIR&&TAFSIR[s-1]&&TAFSIR[s-1][a-1])||'';
+ t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  p.style.display='block';
  p.innerHTML='<b style="font-family:\'Scheherazade New\',serif;font-size:20px">سورة '+S[s-1].name+' — آية '+a+'</b>'+
   '<div class="sub">'+readerPosTxt(s,a)+'</div>'+
-  '<div class="tafsir"><b>التفسير الميسّر:</b> '+t+'</div>'+
+  '<div class="tafsir"><b>تفسير السعدي:</b> '+t+'</div>'+
   '<button class="bigbtn ayahListenBtn" onclick="listenAyah('+s+','+a+')">🎧 استمع بصوت القارئ</button>'+
   '<button class="bigbtn ayahCopyBtn" onclick="copyAyah('+s+','+a+')">📋 نسخ الآية</button>'+
   '<button class="bigbtn" onclick="shareAyahImage('+s+','+a+')">🖼 مشاركة الآية كصورة</button>'+
@@ -878,7 +881,7 @@ function renderSettings(){
  '<div class="dhikr"><b>تثبيت على الشاشة الرئيسية</b><div class="sub">آيفون: افتح الرابط في سفاري، اضغط زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة المتصفح اختر «تثبيت التطبيق» أو الزر تحت.</div>'+
 '<button class="bigbtn" id="installBtn" style="display:none" onclick="installApp()">📲 تثبيت التطبيق</button></div>'+
 '<div class="dhikr"><b>المظهر</b><br><button class="bigbtn ghost" onclick="toggleDark()">🌙 الوضع الليلي / النهاري</button></div>'+
- '<div class="dhikr"><b>المصادر</b><div class="sub">نص القرآن: Tanzil Uthmani. التفسير: التفسير الميسّر. '+
+ '<div class="dhikr"><b>المصادر</b><div class="sub">نص القرآن: Tanzil Uthmani. التفسير: تفسير السعدي «تيسير الكريم الرحمن» للشيخ عبدالرحمن بن ناصر السعدي — بيانات Quran Foundation (quran.com) ومجموعة جامعة الأمير سلطان riotu-lab/Quran-Tafseers (Apache-2.0). '+
  'صفحات المصحف المدني: بيانات تخطيط QCF4 (Mohamad Hajj Rabee، ترخيص MIT). '+
  'حصن المسلم: سعيد بن علي بن وهف القحطاني — بيانات OpenDua dataset v0.0.5 (https://opendua.org) by Ihsan Labs at the Human Development Fund, CC BY 4.0، وعناوين الأبواب والمراجع من asellam/HisnElMuslim © Abdellah SELLAM, MIT.</div></div>';
  try{var r=JSON.parse(localStorage.getItem('reminder')||'null');
@@ -2089,6 +2092,9 @@ showTab('menu');
 /* ===== نسخة الويب PWA ===== */
 function setReciter(r){if(!RECITERS[r])r='ahmed';RECITER=r;localStorage.setItem('reciter',r);
  document.getElementById('pReciter').textContent=RECITERS[r].name;
+ document.getElementById('headerReciter').textContent='بصوت '+RECITERS[r].name;
+ document.getElementById('reciterPhoto').src='reciter-'+r+'.jpg';
+ document.getElementById('reciterPhoto').alt=RECITERS[r].name;
  ['ahmed','hajali'].forEach(function(x){document.getElementById('rec-'+x).classList.toggle('on',x===r)});}
 setReciter(RECITER);
 var remTimer=null,remCount=0;
