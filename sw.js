@@ -1,6 +1,6 @@
 /* قرآن كريم — قراء سودانية: PWA service worker */
-var CACHE='quran-sudanese-v9';
-var SHELL=['.','index.html','manifest.webmanifest','quran.js','tafsir.js','nawawi.js','timings.js',
+var CACHE='quran-sudanese-v10';
+var SHELL=['.','index.html','manifest.webmanifest','quran.js','tafsir.js','nawawi.js','timings.js','hisn.js',
  'ScheherazadeNew-Regular.ttf','ScheherazadeNew-Bold.ttf',
  'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',
  'salli_ala_muhammad.mp3','friday_salawat.mp3','khatm_alzain.m4a'];
