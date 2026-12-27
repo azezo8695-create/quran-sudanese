@@ -360,33 +360,98 @@ input::placeholder{color:#93a894}
 #secHead button{background:#0a2a20;color:#e9dcb4;border:1px solid rgba(201,162,39,.55);
  border-radius:14px;padding:10px 16px;font-size:16px;cursor:pointer;flex:none}
 #secTitle{flex:1;text-align:center;font-family:'Scheherazade New',serif;font-size:26px;font-weight:bold;color:var(--gold2)}
-/* المصحف كتاب — صفحة مدينة */
-.mushafCtl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.mushafCtl button{flex:1 1 30%;background:linear-gradient(155deg,#12805f,#06382e);color:#fff;
- border:1px solid var(--gold);border-radius:14px;padding:12px 4px;font-size:16px;font-weight:bold;cursor:pointer}
+/* المصحف كتاب — صفحة مدينة مجوّدة كاملة الشاشة (التصميم المعتمد):
+   النص يملأ الصفحة، الجزء والسورة أعلى، دليل علامات التجويد أسفل النص،
+   الحزب ورقم الصفحة في التذييل، وشريط علامة مرجعية أحمر أعلى المنتصف.
+   الأدوات (انتقال/علامة/تكبير/تلوين/قائمة) في لوحة تنزلق من أسفل الشاشة
+   بالضغط على ترويسة الصفحة أو تذييلها، وتظهر لحظات عند أول دخول. */
+body.mushafMode{background:#f3ead2}
+body.mushafMode .wrap{max-width:900px;padding:0}
+body.mushafMode #secHead{display:none!important}
+#mushafSec{padding:6px}
+.mushafCtl{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mushafCtl button{flex:1 1 30%;min-height:46px;background:linear-gradient(155deg,#12805f,#06382e);color:#fff;
+ border:1px solid var(--gold);border-radius:14px;padding:8px 4px;font-size:16px;font-weight:bold;cursor:pointer;white-space:nowrap;overflow:hidden}
 .mushafCtl button:disabled{opacity:.35}
-.mushafJump{display:flex;gap:8px;margin-top:8px}.mushafJump>*{flex:1}
-.mushafJump input{text-align:center}
-#mushafPage{background:linear-gradient(170deg,#fbf5e2,#f3ead2);color:#17352e;border:3px solid var(--gold);
- outline:1px solid rgba(201,162,39,.6);outline-offset:-9px;border-radius:14px;
- padding:20px 18px 14px;margin-top:12px;box-shadow:0 16px 38px rgba(0,0,0,.45);
+@media(max-width:420px){.mushafCtl button{font-size:15px}}
+.mushafJump{display:flex;gap:6px;margin-top:8px}.mushafJump>*{flex:1;min-width:0}
+.mushafJump select{margin:0;flex:1.5}.mushafJump input{flex:.65}
+.mushafJump select,.mushafJump input,.mushafJump button{min-height:42px;font-size:15px}
+.mushafJump input{text-align:center;padding:9px 4px}
+#mushafChrome{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:50;
+ background:linear-gradient(165deg,#0c3125,#07231a);border:1px solid var(--gold);border-radius:18px;
+ padding:10px;box-shadow:0 14px 36px rgba(0,0,0,.45);color:#f5edd8;
+ transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
+#mushafChrome.open{transform:none;opacity:1;pointer-events:auto}
+#mushafChrome .mChromeTop{display:flex;align-items:center;gap:8px}
+#mushafChrome .mChromeTop b{flex:1;text-align:center;font-family:'Scheherazade New',serif;font-size:20px;color:#e8c96a}
+#mushafChrome .mChromeTop button{background:#0a2a20;color:#e9dcb4;border:1px solid rgba(201,162,39,.55);
+ border-radius:12px;padding:8px 14px;font-size:15px;cursor:pointer}
+#mushafPage{position:relative;display:flex;flex-direction:column;
+ background:linear-gradient(170deg,#fdf8ea,#f6eed6);color:#1c2b25;border:1.5px solid rgba(201,162,39,.85);
+ outline:1px solid rgba(201,162,39,.45);outline-offset:-7px;border-radius:16px;
+ padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(10px + env(safe-area-inset-bottom,0px));
+ height:calc(100vh - 12px);height:calc(100dvh - 12px);
+ touch-action:pan-y;overscroll-behavior-x:none;
  font-family:'Scheherazade New',serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.mHead{display:flex;justify-content:space-between;gap:8px;color:#0b5d4e;font-weight:bold;
- font-size:15px;border-bottom:1px solid rgba(201,162,39,.7);padding-bottom:6px;margin-bottom:10px}
-.mSurahBand{display:flex;align-items:center;gap:8px;margin:14px 0 8px;
- background:linear-gradient(155deg,#0f7a5f,#06382e);border:1px solid var(--gold);border-radius:12px;padding:7px 10px}
-.mSurahBand .num{flex:none;min-width:42px;text-align:center;background:#f7f0da;color:#0b5d4e;
- font-weight:bold;border-radius:20px;padding:2px 8px;font-size:16px}
-.mSurahBand .nm{flex:1;text-align:center;color:#fff;font-size:23px;font-weight:bold;line-height:1.4}
-.mBasmala{text-align:center;font-size:26px;line-height:2;color:#17352e}
-.mText{text-align:justify;line-height:2.35}
+.mHead{display:flex;justify-content:space-between;align-items:baseline;gap:48px;color:#0b5d4e;
+ font-family:sans-serif;font-weight:bold;font-size:clamp(17px,4.7vw,22px);line-height:1.35;
+ border-bottom:1.5px solid rgba(201,162,39,.75);padding:2px 2px 8px;cursor:pointer}
+.mHead .mHeadSurah{text-align:left;min-width:0;max-width:calc(50% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mHead .mHeadJuz{flex:none;max-width:calc(50% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* شريط العلامة المرجعية: شريط أحمر ضيق يتدلى من أعلى الصفحة في المنتصف.
+   مصمت طويل إذا كانت العلامة في هذه الصفحة، وباهت قصير إذا كانت في صفحة
+   أخرى (الضغط عليه يوصّل إليها)، وأبهت إذا لا علامة بعد (الضغط يضعها هنا). */
+.mRibbon{position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:66px;z-index:3;
+ background:linear-gradient(90deg,#8f1220,#c8102e 55%,#8f1220);cursor:pointer;
+ clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mRibbon.elsewhere{height:44px;opacity:.45}
+.mRibbon.none{height:44px;opacity:.22}
+.mBody{flex:1;min-height:0;overflow:hidden;padding-top:6px;display:flex;flex-direction:column;justify-content:center}
+.mBody>*{flex:none;width:100%}
+.mBody.scroll{overflow-y:auto;justify-content:flex-start}
+.mSurahBand{display:flex;align-items:center;gap:8px;margin:10px 0 6px;
+ background:linear-gradient(155deg,#fdf8ea,#f1e5c4);border:1.5px solid rgba(201,162,39,.85);
+ outline:1px solid rgba(201,162,39,.4);outline-offset:-4px;border-radius:12px;padding:5px 10px}
+.mSurahBand .num{flex:none;min-width:40px;text-align:center;background:#0b5d4e;color:#fff;
+ font-family:sans-serif;font-weight:bold;border-radius:20px;padding:2px 8px;font-size:15px}
+.mSurahBand .nm{flex:1;text-align:center;color:#0b5d4e;font-size:23px;font-weight:bold;line-height:1.45}
+.mBasmala{text-align:center;font-size:var(--mfs,27px);line-height:1.95;color:#1c2b25}
+.mText{text-align:justify;font-size:var(--mfs,27px);line-height:1.95}
+.mText .ayah{scroll-margin-bottom:140px}
+.mText .ayah.bookmarked{box-shadow:inset 0 -3px 0 #c8102e}
+.mText .ayah.mark.bookmarked{background:rgba(201,162,39,.35);box-shadow:inset 0 0 0 1px rgba(201,162,39,.7),inset 0 -3px 0 #c8102e}
 .mText .ayah{cursor:pointer;border-radius:6px}
 .mText .ayah.mark{background:rgba(201,162,39,.35);box-shadow:inset 0 0 0 1px rgba(201,162,39,.7)}
 .mAno{color:#0b5d4e;font-weight:bold;font-size:.78em;white-space:nowrap}
-.mFoot{display:flex;justify-content:space-between;color:#0b5d4e;font-weight:bold;font-size:15px;
- border-top:1px solid rgba(201,162,39,.7);padding-top:6px;margin-top:12px}
+/* دليل علامات التجويد أسفل النص — ألوانه هي ألوان التلوين نفسها */
+.mLegend{border-top:1.5px solid rgba(201,162,39,.75);padding-top:7px;margin-top:8px;font-family:sans-serif}
+.mLegend b{display:block;text-align:center;color:#0b5d4e;font-size:17px;margin-bottom:7px}
+.mLegend .mChips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:0 -10px}
+.mLegend .mChip{display:inline-flex;align-items:center;gap:4px;background:#fffdf4;
+ border:1px solid rgba(160,140,90,.45);border-radius:9px;padding:3px 4px;
+ font-size:clamp(9.5px,2.75vw,12.5px);font-weight:bold;color:#1c2b25;white-space:nowrap}
+.mLegend .mSw{width:11px;height:11px;border-radius:5px;flex:none}
+/* ألوان أحكام التجويد: درجة فاتحة للقارئ الداكن، وألوان التصميم المعتمد
+   نفسها على صفحة المصحف الكريمية */
+.tj-lazim{color:#ff5252}.tj-muttasil{color:#ef476f}.tj-munfasil{color:#f4841c}
+.tj-arid{color:#d4a017}.tj-tabii{color:#f48fb1}.tj-ghunnah{color:#34c759}
+.tj-idgham2{color:#9ccc65}.tj-ikhfa{color:#2fd4e8}.tj-iqlab{color:#a78bfa}
+.tj-qalqalah{color:#60a5fa}.tj-tafkheem{color:#e0a458}.tj-silent{color:#8a8f98}
+.tj-khulf{color:#ef2b2b;text-decoration:underline dotted;text-underline-offset:5px}
+.tj-hafs{color:#e91e9c}
+#mushafPage .tj-lazim{color:#8e1020}#mushafPage .tj-muttasil{color:#ef476f}
+#mushafPage .tj-munfasil{color:#e06f00}#mushafPage .tj-arid{color:#b07d10}
+#mushafPage .tj-tabii{color:#e573a8}#mushafPage .tj-ghunnah{color:#1fa84f}
+#mushafPage .tj-idgham2{color:#558b2f}#mushafPage .tj-ikhfa{color:#0a8a9c}
+#mushafPage .tj-iqlab{color:#7c3aed}#mushafPage .tj-qalqalah{color:#2563eb}
+#mushafPage .tj-tafkheem{color:#8a4b16}#mushafPage .tj-silent{color:#8a8f98}
+#mushafPage .tj-khulf{color:#d32f2f}#mushafPage .tj-hafs{color:#d81b8c}
+.mFoot{display:flex;justify-content:space-between;align-items:baseline;color:#0b5d4e;
+ font-family:sans-serif;font-weight:bold;font-size:clamp(18px,5vw,23px);padding:8px 2px 0;cursor:pointer}
 #mushafPanel{display:none;background:linear-gradient(165deg,#0c3125,#07231a);
- border:2px solid var(--gold);border-radius:24px;padding:16px;margin-top:12px;color:var(--ink)}
+ border:2px solid var(--gold);border-radius:24px;padding:16px;margin-top:12px;color:var(--ink);
+ scroll-margin-bottom:140px}
 /* حصن المسلم */
 .hisnHead{background:linear-gradient(150deg,#0f7a5f,#06382e);color:#fff;border:1px solid var(--gold);
  border-radius:24px;padding:20px;margin-top:12px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.35)}
@@ -403,13 +468,43 @@ input::placeholder{color:#93a894}
  border:2px solid var(--gold);border-radius:18px;padding:12px}
 #hListenBar .st{font-weight:bold;text-align:center;line-height:1.8}
 .hayah.playing{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(232,201,106,.55)}
-.recRow{display:flex;gap:8px;margin:14px 0 2px}.recBtn{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 4px;font-size:16px;font-weight:bold;cursor:pointer}.recBtn.on{border-color:var(--gold);background:var(--acc);color:#fff}</style></head><body>
-<header id="appHeader"><img class="reciterPhoto" id="reciterPhoto" src="reciter-ahmed.jpg" alt="الشيخ أحمد محمد الطاهر"><h1>قرآن كريم</h1><div class="headerReciter" id="headerReciter">بصوت الشيخ أحمد محمد الطاهر</div><p>المصحف كاملاً — أحمد محمد الطاهر ومحمد عثمان حاج علي — التلاوة بث بالنت</p>
+
+/* ===== التجويد برواية حفص ===== */
+.tjHead{background:linear-gradient(150deg,#0f7a5f,#06382e);color:#fff;border:1px solid var(--gold);
+ border-radius:24px;padding:20px;margin-top:12px;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.tjHead b{font-family:'Scheherazade New',serif;font-size:32px;display:block;color:var(--gold2)}
+.tjHead span{opacity:.93;line-height:1.9}
+.tjLegend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:420px){.tjLegend{grid-template-columns:1fr}}
+.tjLeg{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(165deg,#0c3125,#07231a);
+ border:1px solid rgba(201,162,39,.40);border-radius:16px;padding:11px 12px;line-height:1.7}
+.tjDot{width:20px;height:20px;flex:none;border-radius:50%;margin-top:4px;border:2px solid rgba(255,255,255,.55)}
+.tjLeg b{display:block;font-size:16px}.tjLeg span{color:#b9c6b4;font-size:13px}
+.tjRule h3{margin:0 0 6px;font-family:'Scheherazade New',serif;font-size:24px}
+.tjLetters{margin:8px 0;line-height:2.2}
+.tjLetters span{display:inline-block;min-width:38px;text-align:center;padding:2px 8px;margin:0 0 6px 6px;
+ border:1px solid rgba(201,162,39,.55);border-radius:12px;background:rgba(201,162,39,.08);
+ font-family:'Scheherazade New',serif;font-size:21px;font-weight:bold}
+.tjEx{margin-top:12px;background:rgba(0,0,0,.28);border:1px solid rgba(201,162,39,.45);
+ border-radius:18px;padding:14px}
+.tjExRef{color:var(--gold2);font-weight:bold;text-align:center;font-size:15px}
+.tjAyah{font-family:'Scheherazade New',serif;font-size:27px;line-height:2.25;text-align:center;margin-top:6px}
+.tjHl{font-weight:bold;text-decoration:underline;text-underline-offset:6px}
+.tjColorBtn.off{opacity:.45;filter:grayscale(1)}
+.tjNote{color:#d8c98f;text-align:center;line-height:1.9;margin-top:6px;font-size:15px}
+.tjTable{width:100%;border-collapse:collapse;background:linear-gradient(165deg,#0c3125,#07231a);
+ border:1px solid rgba(201,162,39,.45);border-radius:16px;overflow:hidden;font-size:15px;margin-top:10px}
+.tjTable th{background:linear-gradient(155deg,#12805f,#06382e);color:#fff;padding:10px 8px;text-align:right}
+.tjTable td{padding:9px 8px;border-bottom:1px solid rgba(201,162,39,.25);line-height:1.9;vertical-align:top}
+.tjTable td:first-child{font-weight:bold;color:var(--gold2);white-space:nowrap}
+.tjTable .tjL{font-family:'Scheherazade New',serif;font-size:20px}
+.recRow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}.recBtn{flex:1 1 42%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 4px;font-size:16px;font-weight:bold;cursor:pointer}.recBtn.on{border-color:var(--gold);background:var(--acc);color:#fff}</style></head><body>
+<header id="appHeader"><img class="reciterPhoto" id="reciterPhoto" src="reciter-ahmed.jpg" alt="الشيخ أحمد محمد الطاهر"><h1>قرآن كريم</h1><div class="headerReciter" id="headerReciter">بصوت الشيخ أحمد محمد الطاهر</div><p>المصحف كاملاً — خمسة قراء — التلاوة بث بالنت</p>
 <svg viewBox="0 0 400 64" preserveAspectRatio="none"><path fill="rgba(0,0,0,.35)" d="M0,64 L0,44 L28,44 L28,26 L34,26 L38,12 L42,26 L48,26 L48,44 L120,44 L120,38 Q150,10 180,38 L180,44 L220,44 L220,38 Q250,10 280,38 L280,44 L352,44 L352,26 L358,26 L362,12 L366,26 L372,26 L372,44 L400,44 L400,64 Z"/><circle cx="200" cy="14" r="7" fill="#c9a227"/></svg></header>
 <div class="wrap">
 <div id="home">
 <div id="menuBox">
-<div class="recRow"><button class="recBtn" id="rec-ahmed" onclick="setReciter('ahmed')">🎙 أحمد محمد الطاهر</button><button class="recBtn" id="rec-hajali" onclick="setReciter('hajali')">🎙 محمد عثمان حاج علي</button></div>
+<div class="recRow"><button class="recBtn" id="rec-ahmed" onclick="setReciter('ahmed')">🎙 أحمد محمد الطاهر</button><button class="recBtn" id="rec-hajali" onclick="setReciter('hajali')">🎙 محمد عثمان حاج علي</button><button class="recBtn" id="rec-alzain" onclick="setReciter('alzain')">🎙 الزين محمد أحمد</button><button class="recBtn" id="rec-maher" onclick="setReciter('maher')">🎙 ماهر المعيقلي</button><button class="recBtn" id="rec-nourin" onclick="setReciter('nourin')">🎙 نورين محمد صديق — رواية الدوري</button></div>
 <input id="ayahSearch" placeholder="ابحث عن آية بنصها… مثال: إن الله مع الصابرين" oninput="searchAyahs()">
 <div id="ayahResults"></div>
 <div id="resume"></div>
@@ -419,6 +514,7 @@ input::placeholder{color:#93a894}
 <button class="menuItem" onclick="hisnChapter=-1;showTab('hisn')"><span class="mi">🤲</span><span class="mt"><b>حصن المسلم والأذكار</b><span>حصن المسلم كاملاً — أذكار الصباح والمساء وأدعية اليوم</span></span><span class="arr">‹</span></button>
 <button class="menuItem" onclick="showTab('tasbih')"><span class="mi">📿</span><span class="mt"><b>السبحة</b><span>عدّاد التسبيح</span></span><span class="arr">‹</span></button>
 <button class="menuItem" onclick="showTab('hifz')"><span class="mi">🎯</span><span class="mt"><b>الحفظ</b><span>تكرار الآيات والسور للحفظ</span></span><span class="arr">‹</span></button>
+<button class="menuItem" onclick="showTab('tajweed')"><span class="mi">🎨</span><span class="mt"><b>التجويد</b><span>أحكام التجويد برواية حفص — مصحف ملوّن وأمثلة بصوت الشيخ</span></span><span class="arr">‹</span></button>
 <button class="menuItem" onclick="showTab('khatma')"><span class="mi">📖</span><span class="mt"><b>الختمة والورد</b><span>وردك اليومي ومتابعة الختمة</span></span><span class="arr">‹</span></button>
 <button class="menuItem" onclick="showTab('fav')"><span class="mi">⭐</span><span class="mt"><b>المفضلة</b><span>سورك المحفوظة</span></span><span class="arr">‹</span></button>
 <button class="menuItem" onclick="showTab('prayer')"><span class="mi">🕌</span><span class="mt"><b>الصلاة</b><span>المواقيت والقبلة والتنبيه</span></span><span class="arr">‹</span></button>
@@ -441,6 +537,7 @@ input::placeholder{color:#93a894}
 <div id="tasbih" style="display:none"></div>
 <div id="adhkar" style="display:none"></div>
 <div id="hifz" style="display:none"></div>
+<div id="tajweed" style="display:none"></div>
 <div id="ramadan" style="display:none"></div>
 <div id="prayer" style="display:none"></div>
 <div id="tools" style="display:none"></div>
@@ -454,6 +551,7 @@ input::placeholder{color:#93a894}
 <div id="surahTitle"></div>
 <button onclick="playSurah(cur)">▶</button>
 <button onclick="font(1)">أ+</button><button onclick="font(-1)">أ−</button>
+<button class="tjColorBtn" onclick="toggleTajweedColor()" title="تلوين أحكام التجويد">🎨</button>
 <button onclick="toggleDark()">🌙</button>
 </div>
 <div id="readerPos" style="text-align:center;font-weight:bold;color:var(--acc);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px"></div>
@@ -523,12 +621,13 @@ input::placeholder{color:#93a894}
 </div>
 <audio id="audio"></audio>
 <script src="quran.js"></script>
+<script src="tajweed.js"></script>
 <script src="tafsir.js"></script>
 <script src="nawawi.js"></script>
 <script src="timings.js"></script>
 <script src="hisn.js"></script>
 <script>
-var RANGE=[1, 114],RECITERS={ahmed:{name:'الشيخ أحمد محمد الطاهر',item:'ahmed-taher'},hajali:{name:'محمد عثمان حاج علي',item:'muhammad-uthman-haj-ali'}},RECITER=(function(){var r=localStorage.getItem('reciter');return RECITERS[r]?r:'ahmed';})(),S=window.QURAN||[],cur=0,fontSize=+localStorage.getItem('font')||24;
+var RANGE=[1, 114],RECITERS={ahmed:{name:'الشيخ أحمد محمد الطاهر',item:'ahmed-taher'},hajali:{name:'محمد عثمان حاج علي',item:'muhammad-uthman-haj-ali'},alzain:{name:'الشيخ الزين محمد أحمد',item:'alfirdwsiyb5244767444b3v3_gmail_002_201801'},maher:{name:'الشيخ ماهر المعيقلي',item:'7quran_com_maher_al_muaiqly'},nourin:{name:'الشيخ نورين محمد صديق — رواية الدوري عن أبي عمرو',item:'noreen-sedeeq'}},RECITER=(function(){var r=localStorage.getItem('reciter');return RECITERS[r]?r:'ahmed';})(),S=window.QURAN||[],cur=0,fontSize=+localStorage.getItem('font')||24;
 var MADANI={2:1,3:1,4:1,5:1,8:1,9:1,13:1,22:1,24:1,33:1,47:1,48:1,49:1,55:1,57:1,58:1,59:1,60:1,61:1,62:1,63:1,64:1,65:1,66:1,76:1,98:1,99:1,110:1};
 var audio=document.getElementById('audio');
 if(localStorage.getItem('dark')==='1')document.body.classList.add('dark');
@@ -607,7 +706,8 @@ function searchAyahs(){
 function renderResume(){var b=bookmark();
  document.getElementById('resume').innerHTML=(b&&inRange(b.s)&&S[b.s-1])?
  '<div class="card" onclick="openMushafAt('+b.s+','+b.a+')"><div class="nm">🔖 آخر موضع: سورة '+S[b.s-1].name+' — آية '+b.a+'</div><span class="icon">فتح</span></div>':'';}
-function show(id){['home','reader','playerScr'].forEach(function(x){document.getElementById(x).style.display=x===id?'block':'none'});
+function show(id){if(id!=='home')document.body.classList.remove('mushafMode');
+ ['home','reader','playerScr'].forEach(function(x){document.getElementById(x).style.display=x===id?'block':'none'});
  document.getElementById('appHeader').style.display=(id==='home'&&curSection==='menu')?'block':'none';window.scrollTo(0,0)}
 var curSection='menu';
 function goHome(){show('home');showTab(curSection==='menu'?'menu':curSection);renderResume()}
@@ -673,20 +773,102 @@ function pageOf(s,a){var p=1;for(var i=0;i<PAGE_START.length;i++){
 function juzOf(s,a){var j=1;for(var i=0;i<JUZ_START.length;i++){
  if(JUZ_START[i][0]<s||(JUZ_START[i][0]===s&&JUZ_START[i][1]<=a))j=i+1;else break;}return j;}
 function readerPosTxt(s,a){return '📄 صفحة '+pageOf(s,a)+' من 604 في المصحف المدني • الجزء '+juzOf(s,a);}
+/* ===== تلوين أحكام التجويد في المصحف والسورة (رواية حفص) =====
+   البيانات في tajweed.js (انظر make_tajweed_full.py): أساسها
+   cpfair/quran-tajweed، وأُضيف إليها التفخيم ومد الصلة الكبرى ومواضع
+   أكثر من وجه من quran-ws/quran-tajweed، ومواضع من خصائص حفص الموثقة
+   في قسم التجويد، وتلوين بسملة أوائل السور بنسخ مواضع 1:1 — وكلها
+   مضبوطة حرفاً حرفاً على نص quran.js. المصدران بترخيص CC BY 4.0.
+   التوسيع الوحيد عند العرض: إذا بدأ الحكم بعلامة صغيرة (ألف خنجرية/واو
+   أو ياء صغيرة/ميم الإقلاب) يُلوَّن معها حرفها، وإذا انتهى قبل تشكيل
+   حرفِه الأخير يُضمّ التشكيل، حتى لا تنفصل العلامة عن حرفها. عند تداخل
+   حكمين على حرف واحد يغلب الأخصّ بحسب TJ_PRIORITY: خصائص حفص وأكثر من
+   وجه، ثم المدود، ثم أحكام النون والميم والقلقلة، ثم التفخيم، ثم ما
+   لا يُنطق — فحرف الاستعلاء المخفى أو المقلقل يأخذ لون حكمه لا لون
+   التفخيم. */
+var tajweedOn=localStorage.getItem('tajweedColor')!=='0';
+var TJ_RULE_GROUP={ghunnah:'ghunnah',idghaam_ghunnah:'ghunnah',
+ idghaam_shafawi:'ghunnah',idghaam_no_ghunnah:'idgham2',
+ idghaam_mutajanisayn:'idgham2',idghaam_mutaqaribayn:'idgham2',
+ ikhfa:'ikhfa',ikhfa_shafawi:'ikhfa',iqlab:'iqlab',qalqalah:'qalqalah',
+ madd_6:'lazim',madd_muttasil:'muttasil',madd_munfasil:'munfasil',
+ madd_silah_kubra:'munfasil',madd_246:'arid',madd_2:'tabii',
+ tafkheem:'tafkheem',hamzat_wasl:'silent',lam_shamsiyyah:'silent',
+ silent:'silent',khulf:'khulf',hafs_specific:'hafs'};
+var TJ_PRIORITY={hafs_specific:60,khulf:55,madd_silah_kubra:50,madd_6:48,
+ madd_muttasil:47,madd_munfasil:46,madd_246:45,qalqalah:42,iqlab:41,
+ ikhfa:40,ikhfa_shafawi:40,idghaam_ghunnah:40,idghaam_shafawi:40,
+ idghaam_no_ghunnah:40,idghaam_mutajanisayn:40,idghaam_mutaqaribayn:40,
+ ghunnah:39,madd_2:30,tafkheem:20,hamzat_wasl:10,lam_shamsiyyah:10,
+ silent:10};
+/* ألوان الدليل على الخلفية الداكنة، وألوانه على صفحة المصحف الكريمية */
+var TJ_GROUP_COLORS={lazim:'#ff5252',muttasil:'#ef476f',munfasil:'#f4841c',
+ arid:'#d4a017',tabii:'#f48fb1',ghunnah:'#34c759',idgham2:'#9ccc65',
+ ikhfa:'#2fd4e8',iqlab:'#a78bfa',qalqalah:'#60a5fa',tafkheem:'#e0a458',
+ silent:'#8a8f98',khulf:'#ef2b2b',hafs:'#e91e9c'};
+var TJ_MUSHAF_COLORS={lazim:'#8e1020',muttasil:'#ef476f',munfasil:'#e06f00',
+ arid:'#b07d10',tabii:'#e573a8',ghunnah:'#1fa84f',idgham2:'#558b2f',
+ ikhfa:'#0a8a9c',iqlab:'#7c3aed',qalqalah:'#2563eb',tafkheem:'#8a4b16',
+ silent:'#8a8f98',khulf:'#d32f2f',hafs:'#d81b8c'};
+function tjIsMark(ch){var c=ch.charCodeAt(0);
+ return (c>=0x064b&&c<=0x065f)||c===0x0670||(c>=0x06d6&&c<=0x06ed);}
+function ayahHTML(s,a,text,offset){
+ if(!tajweedOn||!window.TAJWEED||!TAJWEED[s-1])return text;
+ var ann=TAJWEED[s-1][a-1];
+ if(!ann||!ann.length)return text;
+ var full=S[s-1].ayahs[a-1],colors=new Array(text.length),
+  prio=new Array(text.length),pos=0;
+ for(var i=0;i+2<ann.length;i+=3){
+  pos+=ann[i];var st=pos,en=pos+ann[i+1],rule=TAJWEED_RULES[ann[i+2]];
+  var first=full.charAt(st);
+  if('ٰۥۦۢۨـ'.indexOf(first)>=0){
+   var j=st-1;
+   while(j>=0&&(tjIsMark(full.charAt(j))||full.charAt(j)==='ـ'))j--;
+   if(j>=0&&full.charAt(j)!==' ')st=j;}
+  while(en<full.length&&tjIsMark(full.charAt(en)))en++;
+  var pr=TJ_PRIORITY[rule]||0;
+  for(var k=Math.max(st,offset);k<Math.min(en,offset+text.length);k++)
+   if(pr>=(prio[k-offset]||0)){prio[k-offset]=pr;colors[k-offset]=rule;}}
+ var out='',x=0;
+ while(x<text.length){
+  var y=x+1;
+  while(y<text.length&&colors[y]===colors[x])y++;
+  var seg=text.slice(x,y);
+  out+=colors[x]?'<span class="tj-'+TJ_RULE_GROUP[colors[x]]+'">'+seg+'</span>':seg;
+  x=y;}
+ return out;}
+function tjSyncBtns(){
+ document.querySelectorAll('.tjColorBtn').forEach(function(b){
+  b.classList.toggle('off',!tajweedOn);
+  if(b.getAttribute('data-label'))b.textContent='🎨 تلوين التجويد: '+(tajweedOn?'شغال':'موقوف');});
+ var c=document.getElementById('tjColorChk');if(c)c.checked=tajweedOn;}
+function setTajweedColor(on){
+ tajweedOn=!!on;localStorage.setItem('tajweedColor',tajweedOn?'1':'0');
+ tjSyncBtns();
+ var y=window.scrollY||0,mk=document.querySelector('.ayah.mark'),mkId=mk?mk.id:'';
+ if(document.getElementById('reader').style.display==='block'&&cur)openSurah(cur);
+ if(document.getElementById('mushafSec').style.display!=='none')renderMushaf();
+ if(mkId){var el=document.getElementById(mkId);if(el)el.classList.add('mark');}
+ window.scrollTo(0,y);}
+function toggleTajweedColor(){setTajweedColor(!tajweedOn);}
+tjSyncBtns();
 function openSurah(n,ayah){if(!S[n-1])return;cur=n;var s=S[n-1];show('reader');
  var rp=document.getElementById('readerPos');
  if(rp){var p1=pageOf(n,1),p2=pageOf(n,s.ayahs.length),j1=juzOf(n,1),j2=juzOf(n,s.ayahs.length);
   rp.textContent='📄 المصحف المدني: صفحة '+(p1===p2?p1:p1+'–'+p2)+' من 604 • الجزء '+(j1===j2?j1:j1+'–'+j2)+'';}
  document.getElementById('surahTitle').textContent='سورة '+s.name;
  var t=document.getElementById('text');t.style.fontSize=fontSize+'px';
- t.innerHTML=s.ayahs.map(function(a,i){return '<span class="ayah" id="a'+(i+1)+'" onclick="mark('+n+','+(i+1)+')">'+a+' <span class="ano">﴿'+(i+1)+'﴾</span></span> '}).join('');
+ t.innerHTML=s.ayahs.map(function(a,i){return '<span class="ayah" id="a'+(i+1)+'" onclick="mark('+n+','+(i+1)+')">'+ayahHTML(n,i+1,a,0)+' <span class="ano">﴿'+(i+1)+'﴾</span></span> '}).join('');
  if(ayah){var el=document.getElementById('a'+ayah);if(el){el.classList.add('mark');el.scrollIntoView({block:'center'});}}}
-function mark(s,a){localStorage.setItem('bookmark',JSON.stringify({s:s,a:a}));
+function mark(s,a){/* ضغطة مولّدة بعد سحب تقليب لا تضع علامة ولا تفتح اللوحة */
+ if(Date.now()<mushafSuppressClickUntil&&document.getElementById('mushafSec').style.display!=='none')return;
+ localStorage.setItem('bookmark',JSON.stringify({s:s,a:a}));
  document.querySelectorAll('.ayah').forEach(function(e){e.classList.remove('mark')});
  var el=document.getElementById('a'+a);if(el)el.classList.add('mark');
  var mel=document.getElementById('ma-'+s+'-'+a);if(mel)mel.classList.add('mark');
  var rp=document.getElementById('readerPos');if(rp)rp.textContent=readerPosTxt(s,a)+' — سورة '+S[s-1].name+' آية '+a;
  renderResume();
+ if(typeof refreshMushafRibbon==='function')refreshMushafRibbon();
  var inMushaf=document.getElementById('mushafSec').style.display!=='none';
  showAyahPanel(s,a,inMushaf?'mushafPanel':'ayahPanel');}
 function showAyahPanel(s,a,panelId){
@@ -700,8 +882,11 @@ function showAyahPanel(s,a,panelId){
   '<button class="bigbtn ayahListenBtn" onclick="listenAyah('+s+','+a+')">🎧 استمع بصوت القارئ</button>'+
   '<button class="bigbtn ayahCopyBtn" onclick="copyAyah('+s+','+a+')">📋 نسخ الآية</button>'+
   '<button class="bigbtn" onclick="shareAyahImage('+s+','+a+')">🖼 مشاركة الآية كصورة</button>'+
-  '<button class="bigbtn ghost" onclick="this.parentNode.style.display=\'none\'">إغلاق</button>';
- p.scrollIntoView({block:'nearest'});}
+  '<button class="bigbtn ghost" onclick="closeAyahPanel(this)">إغلاق</button>';
+ p.scrollIntoView({block:(panelId==='mushafPanel'?'start':'nearest')});}
+function closeAyahPanel(btn){var p=btn.parentNode;p.style.display='none';
+ if(p.id==='mushafPanel'){var pg=document.getElementById('mushafPage');
+  if(pg)pg.scrollIntoView({block:'start'});}}
 var ayahListenSurah=0,ayahListenAyah=0,ayahListenEndRatio=-1,ayahListenEndTime=-1;
 /* موضع الآية التقريبي داخل ملف تلاوة السورة بحسب طول الآيات قبلها،
    حتى يبدأ صوت القارئ نفسه من قرب الآية المطلوبة لا من أول السورة. */
@@ -712,7 +897,7 @@ function ayahRangeRatios(s,a){var ay=S[s-1].ayahs,before=0,total=0,own=0;
  return[Math.min(0.99,before/total),Math.min(1,(before+own)/total)];}
 function ayahSeekRatio(s,a){return ayahRangeRatios(s,a)[0];}
 function stopAyahListen(){audio.pause();ayahListenSurah=0;ayahListenAyah=0;ayahListenEndRatio=-1;ayahListenEndTime=-1;ayahListenEndTime=-1;
- document.querySelectorAll('.ayahListenBtn').forEach(function(b){b.textContent='🎧 استمع بصوت القارئ'});}
+ document.querySelectorAll('.ayahListenBtn').forEach(function(b){b.textContent='🎧 استمع بصوت القارئ'});if(typeof tjResetBtns==='function')tjResetBtns();}
 function listenAyah(s,a){var bs=document.querySelectorAll('.ayahListenBtn');function setB(t){bs.forEach(function(b){b.textContent=t})}
  if(ayahListenSurah===s&&ayahListenAyah===a&&audio.src){
   if(audio.paused){stopKhatm();audio.play();setB('⏸ إيقاف مؤقت');}
@@ -774,15 +959,18 @@ function toggleDark(){document.body.classList.toggle('dark');
  localStorage.setItem('dark',document.body.classList.contains('dark')?'1':'0');}
 var SEC_TITLES={mushaf:'المصحف — كتاب',audio:'القرآن صوت',hisn:'حصن المسلم والأذكار',
  fav:'المفضلة',khatma:'الختمة والورد',tasbih:'السبحة',adhkar:'الأذكار والأدعية',hifz:'الحفظ',
- ramadan:'رمضان',prayer:'الصلاة',tools:'الأدوات',library:'المكتبة',kids:'أطفال',set:'الإعدادات'};
+ ramadan:'رمضان',prayer:'الصلاة',tools:'الأدوات',library:'المكتبة',kids:'أطفال',set:'الإعدادات',tajweed:'التجويد — رواية حفص'};
 function showTab(t){
  if(t==='quran')t='audio';
  if(t!=='hifz')hifzListenStop(true);
+ if(t!=='tajweed'&&typeof tjBtn!=='undefined'&&tjBtn)stopAyahListen();
  curSection=t;
+ document.body.classList.toggle('mushafMode',t==='mushaf');
+ if(t!=='mushaf'&&typeof mushafChromeOpen!=='undefined')mushafChromeOpen=false;
  document.getElementById('appHeader').style.display=t==='menu'?'block':'none';
  var secs={mushaf:'mushafSec',audio:'audioSec',hisn:'hisn',fav:'favorites',khatma:'khatma',
   tasbih:'tasbih',adhkar:'adhkar',hifz:'hifz',ramadan:'ramadan',prayer:'prayer',
-  tools:'tools',library:'library',kids:'kids',set:'settings'};
+  tools:'tools',library:'library',kids:'kids',set:'settings',tajweed:'tajweed'};
  document.getElementById('menuBox').style.display=t==='menu'?'block':'none';
  var head=document.getElementById('secHead');
  head.style.display=t==='menu'?'none':'flex';
@@ -804,6 +992,7 @@ function showTab(t){
  if(t==='tools')renderTools();
  if(t==='library')renderLibrary();
  if(t==='kids')renderKids();
+ if(t==='tajweed')renderTajweed();
  window.scrollTo(0,0);}
 
 var ADHKAR=[
@@ -880,10 +1069,13 @@ function renderSettings(){
  '<label class="chk"><input type="checkbox" id="fridayAlert" checked onchange="setFridayAlert()"> تفعيل تنبيه يوم الجمعة</label><button class="bigbtn ghost" onclick="testFridayAlert()">🔊 جرّب الصوت الآن</button><div class="sub" id="fridayStatus"></div></div>'+
  '<div class="dhikr"><b>تثبيت على الشاشة الرئيسية</b><div class="sub">آيفون: افتح الرابط في سفاري، اضغط زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة المتصفح اختر «تثبيت التطبيق» أو الزر تحت.</div>'+
 '<button class="bigbtn" id="installBtn" style="display:none" onclick="installApp()">📲 تثبيت التطبيق</button></div>'+
-'<div class="dhikr"><b>المظهر</b><br><button class="bigbtn ghost" onclick="toggleDark()">🌙 الوضع الليلي / النهاري</button></div>'+
+'<div class="dhikr"><b>المظهر</b><br><button class="bigbtn ghost" onclick="toggleDark()">🌙 الوضع الليلي / النهاري</button>'+
+ '<label class="chk"><input type="checkbox" id="tjColorChk" '+(tajweedOn?'checked':'')+' onchange="setTajweedColor(this.checked)"> 🎨 تلوين أحكام التجويد في المصحف والسورة</label></div>'+
  '<div class="dhikr"><b>المصادر</b><div class="sub">نص القرآن: Tanzil Uthmani. التفسير: تفسير السعدي «تيسير الكريم الرحمن» للشيخ عبدالرحمن بن ناصر السعدي — بيانات Quran Foundation (quran.com) ومجموعة جامعة الأمير سلطان riotu-lab/Quran-Tafseers (Apache-2.0). '+
  'صفحات المصحف المدني: بيانات تخطيط QCF4 (Mohamad Hajj Rabee، ترخيص MIT). '+
- 'حصن المسلم: سعيد بن علي بن وهف القحطاني — بيانات OpenDua dataset v0.0.5 (https://opendua.org) by Ihsan Labs at the Human Development Fund, CC BY 4.0، وعناوين الأبواب والمراجع من asellam/HisnElMuslim © Abdellah SELLAM, MIT.</div></div>';
+ 'تلوين أحكام التجويد: بيانات cpfair/quran-tajweed (https://github.com/cpfair/quran-tajweed) وquran-ws/quran-tajweed (https://github.com/quran-ws/quran-tajweed) بترخيص CC BY 4.0، مع إعادة ضبط مواضع الحروف على نص التطبيق. '+
+ 'التلاوة بث بالنت من archive.org؛ تلاوة الشيخ نورين محمد صديق برواية الدوري عن أبي عمرو، والنص المكتوب وتلوين التجويد برواية حفص. '+
+'حصن المسلم: سعيد بن علي بن وهف القحطاني — بيانات OpenDua dataset v0.0.5 (https://opendua.org) by Ihsan Labs at the Human Development Fund, CC BY 4.0، وعناوين الأبواب والمراجع من asellam/HisnElMuslim © Abdellah SELLAM, MIT.</div></div>';
  try{var r=JSON.parse(localStorage.getItem('reminder')||'null');
   if(r&&r.t)document.getElementById('remText').value=r.t;
   if(r&&r.silent===false)document.getElementById('remSilent').checked=false;
@@ -940,7 +1132,7 @@ function applyPendingSeek(){if(pendingSeekTime>=0){audio.currentTime=pendingSeek
   var rn=document.getElementById('resumeNote');
   if(rn)rn.textContent='⏱ أكملت من حيث وقفت — '+fmt(pendingResume);}
  pendingResume=0;updateWave();}
-function playSurah(n){if(!inRange(n)||!S[n-1])return;saveListenPos();stopKhatm();HL=null;cur=n;ayahListenSurah=0;ayahListenAyah=0;ayahListenEndRatio=-1;ayahListenEndTime=-1;audio.setAttribute('data-surah',RECITER+'/'+n);
+function playSurah(n){if(!inRange(n)||!S[n-1])return;saveListenPos();stopKhatm();HL=null;cur=n;ayahListenSurah=0;ayahListenAyah=0;ayahListenEndRatio=-1;ayahListenEndTime=-1;if(typeof tjResetBtns==='function')tjResetBtns();audio.setAttribute('data-surah',RECITER+'/'+n);
  pendingResume=listenPosLoad()[n]||0;pendingSeekRatio=-1;
  var rn=document.getElementById('resumeNote');if(rn)rn.textContent='';
  audio.src=surahAudioUrl(n);var _pp=audio.play();if(_pp&&_pp.catch)_pp.catch(function(){});
@@ -1094,7 +1286,7 @@ audio.onpause=function(){document.getElementById('playBtn').textContent='▶';sa
 audio.onloadedmetadata=function(){applyPendingSeek();notifyPlayback();};
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveListenPos();});
 window.addEventListener('pagehide',function(){saveListenPos();});
-audio.onended=function(){if(HL){hifzListenEnd();return;}clearListenPos(cur);if(ayahListenSurah){ayahListenSurah=0;ayahListenAyah=0;ayahListenEndRatio=-1;ayahListenEndTime=-1;document.querySelectorAll('.ayahListenBtn').forEach(function(b){b.textContent='🎧 استمع بصوت القارئ'});return;}if(repeat){audio.currentTime=0;audio.play();}else step(1);};
+audio.onended=function(){if(HL){hifzListenEnd();return;}clearListenPos(cur);if(ayahListenSurah){ayahListenSurah=0;ayahListenAyah=0;ayahListenEndRatio=-1;ayahListenEndTime=-1;document.querySelectorAll('.ayahListenBtn').forEach(function(b){b.textContent='🎧 استمع بصوت القارئ'});if(typeof tjResetBtns==='function')tjResetBtns();return;}if(repeat){audio.currentTime=0;audio.play();}else step(1);};
 audio.ontimeupdate=function(){if(!audio.duration)return;
  if(HL){hifzListenTick();updateWave();return;}
  if(ayahListenSurah&&((ayahListenEndTime>0&&audio.currentTime>=ayahListenEndTime)||(ayahListenEndRatio>0&&audio.currentTime>=ayahListenEndRatio*audio.duration))){stopAyahListen();return;}
@@ -1804,7 +1996,19 @@ function renderKhatma(){var el=document.getElementById('khatma');if(!el)return;
 
 /* ===== المصحف كتاب — صفحات مصحف المدينة 604، أرقام إنجليزية ===== */
 var mushafPage=Math.min(604,Math.max(1,parseInt(localStorage.getItem('mushafPage'),10)||1));
-var mushafFont=Math.min(40,Math.max(18,parseInt(localStorage.getItem('mushafFont'),10)||26));
+/* حجم الخط يُحسب تلقائياً في كل صفحة ليملأ النص الشاشة كاملة (fitMushafText)،
+   وزرا التكبير/التصغير يضبطان نسبة فوق هذا الحجم: أكبر من 1 يمرّر النص داخل الصفحة. */
+var mushafZoom=Math.min(1.6,Math.max(0.7,parseFloat(localStorage.getItem('mushafZoom'))||1));
+var mushafChromeOpen=false,mushafChromeHinted=false,mushafChromeTimer=0;
+/* بدايات الأحزاب الستين في المصحف المدني (الحزب نصف الجزء) */
+var HIZB_START=[[1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],
+[4,148],[5,27],[5,82],[6,36],[6,111],[7,1],[7,88],[7,171],[8,41],[9,34],
+[9,93],[10,26],[11,6],[11,84],[12,53],[13,19],[15,1],[16,51],[17,1],[17,99],
+[18,75],[20,1],[21,1],[22,1],[23,1],[24,21],[25,21],[26,111],[27,56],[28,51],
+[29,46],[31,22],[33,31],[34,24],[36,28],[37,145],[39,32],[40,41],[41,47],[43,24],
+[46,1],[48,18],[51,31],[55,1],[58,1],[62,1],[67,1],[72,1],[78,1],[87,1]];
+function hizbOf(s,a){var z=1;for(var i=0;i<HIZB_START.length;i++){
+ if(HIZB_START[i][0]<s||(HIZB_START[i][0]===s&&HIZB_START[i][1]<=a))z=i+1;else break;}return z;}
 function pageRange(pg){
  var st=PAGE_START[pg-1],en;
  if(pg>=604)en=[114,S[113].ayahs.length];
@@ -1818,10 +2022,97 @@ function ayahParts(s,a){
   if(w.length>4&&w[3].indexOf('حِيم')>=0)
    return{basmala:w.slice(0,4).join(' '),rest:w.slice(4).join(' ')};}
  return{basmala:'',rest:t};}
+/* شريط العلامة المرجعية الأحمر أعلى منتصف الصفحة: مصمت إذا العلامة في هذه
+   الصفحة، باهت إذا في صفحة أخرى، وأبهت إذا لا علامة بعد. الضغط عليه يوصّل
+   لآية العلامة، أو يضع العلامة في هذه الصفحة إذا لم توجد علامة. */
+function mushafRibbonHTML(pg){var b=bookmark(),cls='none',lbl='لا علامة مرجعية بعد — اضغط لوضع علامتك في هذه الصفحة';
+ if(b&&S[b.s-1]){if(pageOf(b.s,b.a)===pg){cls='here';lbl='علامتك هنا — سورة '+S[b.s-1].name+'، آية '+b.a;}
+  else{cls='elsewhere';lbl='علامتك في سورة '+S[b.s-1].name+'، آية '+b.a+' — اضغط للذهاب إليها';}}
+ return '<div class="mRibbon '+cls+'" id="mRibbon" role="button" title="'+lbl+'" aria-label="'+lbl+'" onclick="mushafRibbonTap()"></div>';}
+function mushafRibbonTap(){var b=bookmark();
+ if(b&&S[b.s-1])mushafGoBookmark();else mushafBookmark();}
+function mushafBookmarkLabel(pg){var b=bookmark();
+ return (b&&S[b.s-1]&&pageOf(b.s,b.a)===pg)?'🔖 علامتك هنا':'🔖 وضع علامة';}
+function refreshMushafRibbon(){var pageEl=document.getElementById('mushafPage');if(!pageEl)return;
+ var old=document.getElementById('mRibbon');
+ if(old)old.outerHTML=mushafRibbonHTML(mushafPage);
+ else pageEl.insertAdjacentHTML('afterbegin',mushafRibbonHTML(mushafPage));
+ var b=bookmark();
+ document.querySelectorAll('#mushafPage .ayah.bookmarked').forEach(function(e){e.classList.remove('bookmarked')});
+ if(b){var el=document.getElementById('ma-'+b.s+'-'+b.a);if(el)el.classList.add('bookmarked');}
+ var btn=document.getElementById('mBookmarkBtn');if(btn)btn.textContent=mushafBookmarkLabel(mushafPage);}
+function mushafBookmark(){var b=bookmark();
+ if(b&&S[b.s-1]&&pageOf(b.s,b.a)===mushafPage){mushafGoBookmark();return;}
+ var st=pageRange(mushafPage)[0];
+ localStorage.setItem('bookmark',JSON.stringify({s:st[0],a:st[1]}));
+ document.querySelectorAll('.ayah.mark').forEach(function(e){e.classList.remove('mark')});
+ var el=document.getElementById('ma-'+st[0]+'-'+st[1]);if(el)el.classList.add('mark');
+ renderResume();refreshMushafRibbon();}
+function mushafGoBookmark(){var b=bookmark();if(!b||!S[b.s-1])return;
+ if(pageOf(b.s,b.a)!==mushafPage){mushafPage=pageOf(b.s,b.a);renderMushaf();}
+ var el=document.getElementById('ma-'+b.s+'-'+b.a);
+ if(el){el.classList.add('mark');el.scrollIntoView({block:'center'});}}
+/* تقليب الصفحات بالسحب الأفقي فقط (يميناً للتالية ويساراً للسابقة، زي الكتاب العربي).
+   السحب العمودي يمرّر الصفحة ولا يقلّبها، والسحب لا يفتح لوحة الآية. */
+var mushafSuppressClickUntil=0;
+document.addEventListener('click',function(e){
+ if(Date.now()<mushafSuppressClickUntil&&e.target&&e.target.closest&&e.target.closest('#mushafSec')){
+  e.preventDefault();e.stopPropagation();}},true);
+document.addEventListener('keydown',function(e){
+ var sec=document.getElementById('mushafSec');
+ if(!sec||sec.style.display==='none')return;
+ var t=e.target&&e.target.tagName;
+ if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+ if(e.key==='ArrowLeft')mushafTurn(1);
+ else if(e.key==='ArrowRight')mushafTurn(-1);});
+function attachMushafSwipe(pageEl){
+ var tx=0,ty=0,dx=0,dy=0,lock=0,active=false;
+ function start(x,y){tx=x;ty=y;dx=0;dy=0;lock=0;active=true;pageEl.style.transition='none';}
+ function move(x,y,ev){if(!active)return;dx=x-tx;dy=y-ty;
+  if(!lock&&Math.max(Math.abs(dx),Math.abs(dy))>12)
+   lock=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;
+  if(lock===1){if(ev&&ev.cancelable)ev.preventDefault();
+   pageEl.style.transform='translateX('+Math.max(-64,Math.min(64,dx*0.35))+'px)';}}
+ function end(x,y){if(!active)return;active=false;dx=x-tx;dy=y-ty;
+  pageEl.style.transition='transform .18s ease';pageEl.style.transform='';
+  if(lock===1&&Math.abs(dx)>18)mushafSuppressClickUntil=Date.now()+450;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)mushafTurn(dx>0?1:-1);}
+ function cancel(){active=false;
+  pageEl.style.transition='transform .18s ease';pageEl.style.transform='';}
+ pageEl.addEventListener('touchstart',function(e){
+  if(e.touches.length>1){cancel();return;}
+  var t=e.changedTouches[0];start(t.clientX,t.clientY);},{passive:true});
+ pageEl.addEventListener('touchmove',function(e){
+  var t=e.changedTouches[0];move(t.clientX,t.clientY,e);},{passive:false});
+ pageEl.addEventListener('touchend',function(e){
+  var t=e.changedTouches[0];end(t.clientX,t.clientY);},{passive:true});
+ pageEl.addEventListener('touchcancel',cancel,{passive:true});
+ pageEl.addEventListener('mousedown',function(e){start(e.clientX,e.clientY);});
+ pageEl.addEventListener('mousemove',function(e){if(e.buttons)move(e.clientX,e.clientY,e);});
+ pageEl.addEventListener('mouseup',function(e){end(e.clientX,e.clientY);});
+ pageEl.addEventListener('mouseleave',function(){if(active)cancel();});}
+/* دليل علامات التجويد أسفل النص: ألوانه هي ألوان تلوين الحروف في
+   الصفحة نفسها (TJ_MUSHAF_COLORS). */
+function mushafLegendHTML(){
+ if(!tajweedOn)return '';
+ var C=TJ_MUSHAF_COLORS;
+ var items=[['مد لازم',C.lazim],['مد متصل',C.muttasil],
+  ['مد منفصل وصلة كبرى',C.munfasil],['مد عارض',C.arid],
+  ['غنة وإدغام بغنة',C.ghunnah],['إخفاء',C.ikhfa],['إقلاب',C.iqlab],
+  ['قلقلة',C.qalqalah],['تفخيم',C.tafkheem],['لا يُنطق',C.silent],
+  ['من خصائص حفص',C.hafs],['أكثر من وجه ★',C.khulf]];
+ return '<div class="mLegend"><b>دليل علامات التجويد</b><div class="mChips">'+
+  items.map(function(x){return '<span class="mChip">'+x[0]+
+   '<span class="mSw" style="background:'+x[1]+'"></span></span>'}).join('')+'</div></div>';}
+function toggleMushafChrome(force){
+ mushafChromeOpen=(typeof force==='boolean')?force:!mushafChromeOpen;
+ clearTimeout(mushafChromeTimer);
+ var c=document.getElementById('mushafChrome');
+ if(c)c.classList.toggle('open',mushafChromeOpen);}
 function renderMushaf(){
  var el=document.getElementById('mushafSec');if(!el)return;
  var pg=mushafPage,r=pageRange(pg),st=r[0],en=r[1];
- var names=[],body='',curSurah=0;
+ var names=[],body='',bk=bookmark();
  for(var s=st[0];s<=en[0];s++){
   var a1=s===st[0]?st[1]:1,a2=s===en[0]?en[1]:S[s-1].ayahs.length;
   names.push(S[s-1].name);
@@ -1829,38 +2120,78 @@ function renderMushaf(){
    body+='<div class="mSurahBand"><span class="num">'+s+'</span>'+
     '<span class="nm">سورة '+S[s-1].name+'</span>'+
     '<span class="num">'+S[s-1].ayahs.length+'</span></div>';}
-  body+='<div class="mText" style="font-size:'+mushafFont+'px">';
+  body+='<div class="mText">';
   for(var a=a1;a<=a2;a++){
    var parts=ayahParts(s,a);
-   if(parts.basmala)body+='</div><div class="mBasmala" style="font-size:'+mushafFont+'px">'+
-    parts.basmala+'</div><div class="mText" style="font-size:'+mushafFont+'px">';
-   body+='<span class="ayah" id="ma-'+s+'-'+a+'" onclick="mark('+s+','+a+')">'+
-    parts.rest+' <span class="mAno">﴿'+a+'﴾</span></span> ';}
+   if(parts.basmala)body+='</div><div class="mBasmala">'+
+    ayahHTML(s,a,parts.basmala,0)+'</div><div class="mText">';
+   body+='<span class="ayah'+(bk&&bk.s===s&&bk.a===a?' bookmarked':'')+'" id="ma-'+s+'-'+a+'" onclick="mark('+s+','+a+')">'+
+    ayahHTML(s,a,parts.rest,parts.basmala?parts.basmala.length+1:0)+' <span class="mAno">﴿'+a+'﴾</span></span> ';}
   body+='</div>';}
- var juz=juzOf(st[0],st[1]);
+ var juz1=juzOf(st[0],st[1]),juz2=juzOf(en[0],en[1]);
+ var hizb1=hizbOf(st[0],st[1]),hizb2=hizbOf(en[0],en[1]);
  var opts=S.map(function(x){return '<option value="'+x.n+'"'+
   (x.n===st[0]?' selected':'')+'>'+x.n+'. سورة '+x.name+'</option>'}).join('');
  el.innerHTML=
+ '<div id="mushafPage">'+mushafRibbonHTML(pg)+
+ '<div class="mHead" onclick="toggleMushafChrome()" title="اضغط لإظهار الأدوات"><span class="mHeadJuz">الجزء '+
+  (juz1===juz2?juz1:juz1+'–'+juz2)+'</span><span class="mHeadSurah">'+
+  'سورة '+names[0]+'</span></div>'+
+ '<div class="mBody" id="mBody">'+body+'</div>'+
+ mushafLegendHTML()+
+ '<div class="mFoot" onclick="toggleMushafChrome()" title="اضغط لإظهار الأدوات"><span>الحزب '+
+  (hizb1===hizb2?hizb1:hizb1+'–'+hizb2)+'</span><span>'+pg+'</span></div></div>'+
+ '<div id="mushafPanel"></div>'+
+ '<div id="mushafChrome'+(mushafChromeOpen?' open':'')+'" onclick="clearTimeout(mushafChromeTimer)">'+
+ '<div class="mChromeTop"><button onclick="showTab(\'menu\')">‹ القائمة</button>'+
+ '<b>المصحف — كتاب</b><button onclick="toggleDark()">🌙</button></div>'+
  '<div class="mushafJump"><select id="mSurahJump" onchange="mushafGoSurah(this.value)">'+opts+'</select>'+
  '<input id="mPageJump" type="number" inputmode="numeric" min="1" max="604" value="'+pg+'" aria-label="رقم الصفحة">'+
  '<button class="hbtn" onclick="mushafGoPage(document.getElementById(\'mPageJump\').value)">اذهب للصفحة</button></div>'+
- '<div id="mushafPage"><div class="mHead"><span>الجزء '+juz+'</span><span>'+
-  names.map(function(n){return 'سورة '+n}).join(' • ')+'</span></div>'+body+
- '<div class="mFoot"><span>الجزء '+juz+'</span><span>'+pg+'</span></div></div>'+
- '<div id="mushafPanel"></div>'+
  '<div class="mushafCtl">'+
- '<button onclick="mushafTurn(-1)"'+(pg<=1?' disabled':'')+'>الصفحة السابقة</button>'+
+ '<button onclick="mushafTurn(-1)"'+(pg<=1?' disabled':'')+'>السابقة</button>'+
+ '<button id="mBookmarkBtn" onclick="mushafBookmark()">'+mushafBookmarkLabel(pg)+'</button>'+
+ '<button onclick="mushafTurn(1)"'+(pg>=604?' disabled':'')+'>التالية</button>'+
  '<button onclick="mushafFontSize(1)">أ+ تكبير</button>'+
  '<button onclick="mushafFontSize(-1)">أ− تصغير</button>'+
- '<button onclick="mushafTurn(1)"'+(pg>=604?' disabled':'')+'>الصفحة التالية</button></div>'+
- '<div class="note">صفحة '+pg+' من 604 — اضغط أي آية للتفسير والاستماع والنسخ</div>';
+ '<button class="tjColorBtn'+(tajweedOn?'':' off')+'" onclick="toggleTajweedColor()">🎨 التجويد '+(tajweedOn?'✓':'✕')+'</button></div></div>';
  localStorage.setItem('mushafPage',pg);
- var pageEl=document.getElementById('mushafPage'),tx=0,ty=0;
- pageEl.addEventListener('touchstart',function(e){
-  tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});
- pageEl.addEventListener('touchend',function(e){
-  var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)mushafTurn(dx>0?1:-1);},{passive:true});}
+ attachMushafSwipe(document.getElementById('mushafPage'));
+ fitMushafText();
+ /* أول دخول للمصحف: الأدوات تظهر لحظات ليعرف القارئ مكانها ثم تنسحب */
+ if(!mushafChromeHinted){mushafChromeHinted=true;
+  if(!mushafChromeOpen){toggleMushafChrome(true);
+   mushafChromeTimer=setTimeout(function(){toggleMushafChrome(false);},2600);}}}
+/* ضبط حجم خط النص ليملأ جسم الصفحة كاملاً دون تمرير: أكبر حجم بين 14 و38
+   يبقي النص داخل الصفحة، مضروباً في نسبة تكبير القارئ. إذا كبّر القارئ
+   فوق الملء يمرّر النص داخل جسم الصفحة. */
+function mushafBodyContentH(bodyEl){
+ /* ارتفاع المحتوى الفعلي: scrollHeight مع التوسيط العمودي يحسب فيضاً
+    وهمياً أعلى وأسفل، فنجمع ارتفاعات العناصر وهوامشها بدلاً منه. */
+ var sum=0;
+ for(var i=0;i<bodyEl.children.length;i++){var c=bodyEl.children[i],cs=getComputedStyle(c);
+  sum+=c.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);}
+ return sum;}
+function fitMushafText(){
+ var pageEl=document.getElementById('mushafPage'),bodyEl=document.getElementById('mBody');
+ if(!pageEl||!bodyEl)return;
+ var avail=bodyEl.clientHeight-6; /* padding-top */
+ function fits(px){pageEl.style.setProperty('--mfs',px+'px');
+  return mushafBodyContentH(bodyEl)<=avail+2;}
+ var lo=14,hi=38,best=14;
+ if(fits(hi))best=hi;
+ else{for(var i=0;i<9;i++){var mid=(lo+hi)/2;
+   if(fits(mid)){best=mid;lo=mid;}else hi=mid;}}
+ /* التقريب لأسفل: التقريب لأعلى قد يعبر عتبة التفاف الأسطر فيفيض النص */
+ var px=Math.floor(best*mushafZoom*10)/10;
+ pageEl.style.setProperty('--mfs',px+'px');
+ while(mushafZoom<=1&&px>14&&mushafBodyContentH(bodyEl)>avail+2){
+  px=Math.round((px-0.2)*10)/10;pageEl.style.setProperty('--mfs',px+'px');}
+ bodyEl.classList.toggle('scroll',mushafBodyContentH(bodyEl)>avail+2);
+ return px;}
+window.addEventListener('resize',function(){
+ var sec=document.getElementById('mushafSec');
+ if(sec&&sec.style.display!=='none')fitMushafText();});
 function mushafTurn(d){
  var pg=Math.min(604,Math.max(1,mushafPage+d));
  if(pg===mushafPage)return;mushafPage=pg;renderMushaf();window.scrollTo(0,0);}
@@ -1870,8 +2201,8 @@ function mushafGoPage(v){
  mushafPage=pg;renderMushaf();window.scrollTo(0,0);}
 function mushafGoSurah(n){mushafPage=pageOf(+n,1);renderMushaf();window.scrollTo(0,0);}
 function mushafFontSize(d){
- mushafFont=Math.min(40,Math.max(18,mushafFont+d*2));
- localStorage.setItem('mushafFont',mushafFont);renderMushaf();}
+ mushafZoom=Math.min(1.6,Math.max(0.7,Math.round((mushafZoom+d*0.1)*10)/10));
+ localStorage.setItem('mushafZoom',mushafZoom);renderMushaf();}
 function openMushafAt(s,a){
  if(!S[s-1])return;
  show('home');mushafPage=pageOf(s,a);showTab('mushaf');
@@ -2087,6 +2418,247 @@ ADHKAR.push(
 ['اللهم إني أعوذ بك من الفقر والقلة والذلة، وأعوذ بك من أن أظلم أو أُظلم','رواه أبو داود'],
 ['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','سبع مرات — رواه أبو داود']]]);
 renderAdhkar();
+
+/* ===== التجويد برواية حفص عن عاصم من طريق الشاطبية =====
+   الأمثلة تُقرأ حرفياً من نص quran.js (S) وقت العرض. تلوين المصحف
+   والسورة حرفاً حرفاً من بيانات tajweed.js (cpfair + quran-ws،
+   CC BY 4.0)، وألوان الدليل هنا هي ألوان التلوين نفسها.
+   الاستماع بآلية listenAyah والتوقيتات الموجودة أصلاً. */
+var TJ_COLORS={lazim:'#ff5252',muttasil:'#ef476f',munfasil:'#f4841c',arid:'#d4a017',
+ tabii:'#f48fb1',ghunnah:'#34c759',idgham:'#34c759',idgham2:'#9ccc65',
+ ikhfa:'#2fd4e8',iqlab:'#a78bfa',qalqalah:'#60a5fa',tafkhim:'#e0a458',
+ tarqiq:'#a5d6a7',izhar:'#c5e1a5',silent:'#8a8f98',hafs:'#e91e9c',
+ khulf:'#ef2b2b'};
+/* دليل ألوان المصحف الملوّن — كل حكم ملوَّن له سطر، والأحكام المتقاربة
+   تتشارك اللون كما في TJ_RULE_GROUP. الإظهار والترقيق بلا لون لأنهما
+   النطق الأصلي الظاهر. */
+var TJ_LEGEND=[
+ ['lazim','المد اللازم','6 حركات — كلمي وحرفي، مثقل ومخفف'],
+ ['muttasil','المد المتصل','4 أو 5 حركات — همز بعد مد في كلمة واحدة'],
+ ['munfasil','المد المنفصل ومد الصلة الكبرى','4 أو 5 حركات — همز بعد مد في كلمتين، وصلة هاء الكناية قبل همز'],
+ ['arid','العارض للسكون واللين','2 أو 4 أو 6 حركات عند الوقف'],
+ ['tabii','المد الطبيعي','حركتان — ومنه الألف الخنجرية والصلة الصغرى'],
+ ['ghunnah','الغنة والإدغام بغنة','النون والميم المشددتان، وإدغام النون في ينمو، والإدغام الشفوي'],
+ ['idgham2','الإدغام بغير غنة','في اللام والراء، والمتجانسين والمتقاربين'],
+ ['ikhfa','الإخفاء','الحقيقي عند 15 حرفاً، والشفوي عند الباء'],
+ ['iqlab','الإقلاب','قلب النون ميماً مخفاة عند الباء'],
+ ['qalqalah','القلقلة','حروفها: قطب جد'],
+ ['tafkhim','التفخيم','حروف خص ضغط قظ، والراء المفخمة، ولام لفظ الجلالة المفخمة — بني في المصحف'],
+ ['silent','لا يُنطق','همزة الوصل وصلاً، اللام الشمسية، والحروف الزائدة رسماً'],
+ ['hafs','من خصائص رواية حفص','الإمالة الواحدة، السكتات، التسهيل، الإشمام وغيرها — ماجنتا، وقائمتها في آخر القسم'],
+ ['khulf','أكثر من وجه ★','مواضع يجوز فيها وجهان كراء مصر وفرق وعين مريم والشورى — أحمر منقّط التحته'],
+ ['izhar','الإظهار — بلا لون في المصحف','حلقي عند حروف الحلق، وشفوي للميم الساكنة'],
+ ['tarqiq','الترقيق — بلا لون في المصحف','بقية الحروف، والراء ولام الجلالة بشروطهما']];
+function tjLetters(str){return '<div class="tjLetters">'+str.split(' ').map(function(x){
+ return '<span>'+x+'</span>'}).join('')+'</div>';}
+function tjExample(ex,color){
+ if(!ex)return '';
+ var s=ex[0],a=ex[1],hl=ex[2]||[],note=ex[3]||'';
+ if(!S[s-1]||!S[s-1].ayahs[a-1])return '';
+ var txt=S[s-1].ayahs[a-1].split(' ').map(function(w,i){
+  return hl.indexOf(i)>=0?'<span class="tjHl" style="color:'+color+'">'+w+'</span>':w;}).join(' ');
+ return '<div class="tjEx"><div class="tjExRef">مثال — سورة '+S[s-1].name+'، آية '+a+'</div>'+
+  '<div class="tjAyah">'+txt+'</div>'+(note?'<div class="tjNote">'+note+'</div>':'')+
+  '<button class="bigbtn tjListenBtn" onclick="tajweedListen(this,'+s+','+a+')">🎧 استمع للمثال بصوت الشيخ</button></div>';}
+/* rule: [colorKey, title, bodyHTML, example[surah,ayah,[wordIdx],note]] */
+function tjRule(r){
+ var c=TJ_COLORS[r[0]]||'#e8c96a';
+ return '<div class="dhikr tjRule"><h3 style="color:'+c+'">'+r[1]+'</h3>'+r[2]+tjExample(r[3],c)+'</div>';}
+var TJ_SECTIONS=[
+['🎨','دليل ألوان المصحف الملوّن','الألوان دي هي ألوان تلوين أحكام التجويد في المصحف والسورة حرفاً حرفاً، من بيانات تجويد موثقة مضبوطة على نص التطبيق. تقدر تشغّل التلوين وتوقفه بزر 🎨 في السورة والمصحف أو من الإعدادات.<br><button class="bigbtn tjColorBtn" data-label="1" onclick="toggleTajweedColor()">🎨 تلوين التجويد</button>',null,'LEGEND'],
+['🔤','النون الساكنة والتنوين','النون الساكنة هي النون الخالية من الحركة (نْ) وتكون وسط الكلمة وآخرها، والتنوين نون ساكنة زائدة تلحق آخر الاسم لفظاً لا خطاً ووصلاً لا وقفاً. الحكم بحسب الحرف البعدها، وينقسم لأربعة: إظهار، إدغام، إقلاب، إخفاء.',[
+ ['izhar','1) الإظهار الحلقي','تُنطق النون ظاهرة من مخرجها بغير غنة زائدة إذا جاء بعدها حرف من حروف الحلق الستة، وجمعها أوائل: «أخي هاك علماً حازه غير خاسر».'+tjLetters('ء ه ع ح غ خ')+'وإذا اجتمعت النون مع الواو أو الياء في كلمة واحدة فهو إظهار مطلق لا إدغام، في أربع كلمات: الدنيا، بنيان، صنوان، قنوان.',[1,7,[2],'النون الساكنة في «أَنْعَمْتَ» بعدها عين، فتُظهر النون واضحة.']],
+ ['idgham','2) الإدغام بغنة','تُدغم النون أو التنوين في الحرف البعدها مع بقاء الغنة حركتين، إذا كان من حروف «ينمو» وكانا في كلمتين. الإدغام كامل في النون والميم، وناقص في الواو والياء لبقاء صفة الغنة.'+tjLetters('ي ن م و'),[99,7,[0,1],'«فَمَن يَعْمَلْ»: نون ساكنة بعدها ياء، تُدغم بغنة. وفي نفس الآية «خَيْرًا يَرَهُ» تنوين بعده ياء.']],
+ ['idgham','3) الإدغام بغير غنة','تُدغم النون أو التنوين إدغاماً كاملاً بلا غنة إذا جاء بعدها اللام أو الراء، بشرط أن يكونا في كلمتين.'+tjLetters('ل ر'),[104,1,[6,7],'«هُمَزَةٍ لُّمَزَةٍ»: تنوين بعده لام، يُدغم بغير غنة.']],
+ ['iqlab','4) الإقلاب','إذا جاء بعد النون الساكنة أو التنوين حرف الباء، تُقلب النون ميماً ساكنة مخفاة عند الباء مع الغنة، وعلامته في المصحف ميم صغيرة فوق النون أو بدل حركة التنوين.'+tjLetters('ب'),[104,4,[1],'«لَيُنبَذَنَّ»: النون قبل الباء تُقلب ميماً مخفاة بغنة، وشوف الميم الصغيرة في الرسم.']],
+ ['ikhfa','5) الإخفاء الحقيقي','تُخفى النون أو التنوين عند باقي الحروف الخمسة عشر، فلا هي ظاهرة ولا مدغمة، مع غنة حركتين وتهيئة الفم لمخرج الحرف البعدها. حروفها أوائل: «صف ذا ثنا كم جاد شخص قد سما، دم طيباً زد في تقى ضع ظالماً». والغنة تُفخّم عند حروف الاستعلاء منها (ص، ض، ط، ظ، ق) وتُرقّق عند غيرها.'+tjLetters('ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ'),[105,4,[2,3],'«مِّن سِجِّيلٍ»: النون قبل السين مخفاة بغنة.']],
+ ['ikhfa','الميم الساكنة: إخفاء شفوي','للميم الساكنة ثلاثة أحكام. أولها الإخفاء الشفوي: إذا جاء بعدها باء، تُخفى الميم مع الغنة.'+tjLetters('ب'),[105,4,[0,1],'«تَرْمِيهِم بِحِجَارَةٍ»: ميم ساكنة بعدها باء، إخفاء شفوي بغنة.']],
+ ['idgham','الميم الساكنة: إدغام مثلين صغير','إذا جاء بعد الميم الساكنة ميم متحركة، تُدغم فيها وتصير ميماً واحدة مشددة بغنة أكمل ما تكون.'+tjLetters('م'),[106,4,[4,5],'«وَءَامَنَهُم مِّنْ»: ميم ساكنة بعدها ميم، إدغام مثلين بغنة.']],
+ ['izhar','الميم الساكنة: إظهار شفوي','إذا جاء بعد الميم الساكنة أي حرف غير الباء والميم، تُظهر الميم. ويُحذر من إخفائها عند الواو والفاء لقرب المخرج.'+tjLetters('بقية الحروف'),[105,2,[2,3],'«كَيْدَهُمْ فِي»: ميم ساكنة بعدها فاء، تُظهر ولا تُخفى.']]
+],null],
+['〰️','المدود','حروف المد ثلاثة: الألف الساكنة المفتوح ما قبلها، والواو الساكنة المضموم ما قبلها، والياء الساكنة المكسور ما قبلها. وحرفا اللين: الواو والياء الساكنتان المفتوح ما قبلهما. المقدار يُقاس بالحركة، وهي زمن قبض الإصبع أو بسطه تقريباً. ومقادير حفص من طريق الشاطبية كما يلي.',[
+ ['tabii','المد الطبيعي (الأصلي) — حركتان','ما لا تقوم ذات الحرف إلا به، ولا يتوقف على سبب من همز أو سكون. ويُلحق به مد التمكين عند اجتماع ياءين أولاهما مشددة مكسورة والثانية ساكنة، نحو «حُيِّيتُم».',[2,2,[1],'الألف في «ٱلْكِتَٰبُ» مد طبيعي حركتان.']],
+ ['tabii','مد البدل — حركتان','أن يتقدم الهمز على حرف المد في كلمة واحدة، وسُمي بدلاً لأن حرف المد فيه مبدل من همز في الأصل غالباً. مقداره عند حفص حركتان كالطبيعي.',[103,3,[2],'«ءَامَنُوا۟»: همز ثم ألف مد، مد بدل حركتان.']],
+ ['muttasil','المد المتصل — 4 أو 5 حركات وجوباً','أن يأتي بعد حرف المد همز في الكلمة نفسها. وهو واجب عند جميع القراء، ومقداره عند حفص أربع أو خمس حركات.',[110,1,[5],'«جَآءَ»: ألف مد بعدها همز في كلمة واحدة، مد متصل.']],
+ ['munfasil','المد المنفصل — 4 أو 5 حركات','أن يأتي بعد حرف المد همز في أول الكلمة البعدها. ومقداره عند حفص من طريق الشاطبية أربع أو خمس حركات، وقصره من طريق الطيبة لا من طريق هذا القسم.',[108,1,[4,5],'«إِنَّآ أَعْطَيْنَٰكَ»: ألف مد في آخر كلمة وهمز في أول البعدها، مد منفصل.']],
+ ['lazim','المد اللازم الكلمي — 6 حركات','أن يأتي بعد حرف المد سكون أصلي في كلمة واحدة. وهو مثقل إذا كان الساكن مشدداً، ومخفف إذا لم يُشدد نحو «ءَآلْـَٰٔنَ» في يونس. ويلحق به مد الفرق في «ءَآلذَّكَرَيْنِ» و«ءَآللَّهُ» إذا مُدّت، والوجه الثاني فيها التسهيل.',[69,1,[4],'«ٱلْحَآقَّةُ»: ألف مد بعدها قاف مشددة، مد لازم كلمي مثقل ست حركات.']],
+ ['lazim','المد اللازم الحرفي — 6 حركات غالباً','يكون في حروف فواتح السور التي هجاؤها ثلاثة أحرف أوسطها حرف مد، وهي حروف «سنقص لكم»، فيُمد ست حركات، مثقلاً إذا أُدغم آخره فيما بعده ومخففاً إذا لم يُدغم. أما حروف «حي طهر» فتُمد حركتين، وعين مريم والشورى تُمد أربعاً أو ستاً.',[2,1,[4],'«الٓمٓ»: لام تُمد ست حركات وميم تُمد ست حركات.']],
+ ['arid','المد العارض للسكون — 2 أو 4 أو 6 عند الوقف','أن يأتي بعد حرف المد حرف سكن لأجل الوقف. يجوز فيه القصر والتوسط والطول، فإذا وصلتَ رجع مداً طبيعياً.',[1,2,[3],'الوقف على «ٱلْعَٰلَمِينَ»: الياء مد عارض للسكون، يُمد 2 أو 4 أو 6.']],
+ ['arid','مد اللين — 2 أو 4 أو 6 عند الوقف','أن يأتي بعد حرف اللين (واو أو ياء ساكنة مفتوح ما قبلها) سكون عارض للوقف. أما وصلاً فلا مد فيه.',[106,4,[6],'الوقف على «خَوْفٍ»: الواو الساكنة المفتوح ما قبلها مد لين عند الوقف.']],
+ ['tabii','مد الصلة الصغرى — حركتان','هاء الكناية (هاء الضمير للمفرد المذكر) إذا وقعت بين متحركين ولم يكن بعدها همز، تُوصل بواو أو ياء مدية مقدارها حركتان.',[100,8,[0],'«وَإِنَّهُۥ»: الهاء موصولة بواو مدية صغيرة، صلة صغرى حركتان.']],
+ ['munfasil','مد الصلة الكبرى — 4 أو 5 حركات','هاء الكناية إذا وقعت بين متحركين وكان بعدها همز قطع، تُوصل وتُمد كالمنفصل أربع أو خمس حركات.',[104,3,[2,3],'«مَالَهُۥٓ أَخْلَدَهُۥ»: هاء الكناية بعدها همز، صلة كبرى.']],
+ ['tabii','مد العوض — حركتان عند الوقف','يُوقف على تنوين الفتح بإبداله ألفاً تُمد حركتين، ما لم يكن على تاء مربوطة فيُوقف عليها بالهاء.',[94,5,[3],'الوقف على «يُسْرًا» يكون بألف مد حركتين: يُسرا.']]
+],null],
+['🔊','الغنة والقلقلة والتفخيم وما لا يُنطق','صفات وأحكام تسمعها في كل تلاوة، وضبطها هو الفرق بين القراءة الصحيحة والمحسّنة.',[
+ ['ghunnah','الغنة','صوت يخرج من الخيشوم لا عمل للسان فيه، مقدارها حركتان تقريباً. أكمل ما تكون في النون والميم المشددتين والمدغمتين والمخفاتين، ثم الساكنتين المظهرتين، ثم المتحركتين.',[114,1,[6,7],'«بِرَبِّ ٱلنَّاسِ»: النون المشددة غنتها أكمل ما تكون.']],
+ ['qalqalah','القلقلة','اضطراب الحرف عند النطق به ساكناً حتى يُسمع له نبرة قوية، وحروفها «قطب جد». وهي صغرى إذا سكن الحرف وسط الكلمة أو وُقف عليه غير مشدد، وكبرى إذا وُقف على حرف مشدد منها.'+tjLetters('ق ط ب ج د'),[112,1,[7],'الوقف على «أَحَدٌ» بالدال الساكنة قلقلة واضحة.']],
+ ['tafkhim','التفخيم','تسمين الحرف وامتلاء الفم بصداه. حروفه دائماً مفخمة: «خص ضغط قظ»، وأعلاها المفتوح الذي بعده ألف ثم المفتوح بلا ألف ثم المضموم ثم الساكن ثم المكسور. وتُفخّم الراء إذا كانت مفتوحة أو مضمومة، أو ساكنة بعد فتح أو ضم، وتُفخّم لام لفظ الجلالة إذا سبقها فتح أو ضم.'+tjLetters('خ ص ض غ ط ق ظ'),[1,6,[1],'«ٱلصِّرَٰطَ»: الصاد مفخمة، والراء المفتوحة مفخمة كذلك.']],
+ ['tarqiq','الترقيق','تنحيف الحرف فلا يمتلئ الفم بصداه، وهو الأصل في بقية الحروف. وتُرقّق الراء إذا كانت مكسورة، أو ساكنة بعد كسر أصلي ولم يكن بعدها حرف استعلاء في الكلمة نفسها نحو «فِرْعَوْنَ»، وتُرقّق لام لفظ الجلالة إذا سبقها كسر.',[1,1,[0,1],'«بِسْمِ ٱللَّهِ»: لام الجلالة مرققة لأن قبلها كسراً.']],
+ ['silent','ما لا يُنطق','همزة الوصل تُنطق عند البدء وتسقط وصلاً، واللام الشمسية تُدغم في الحرف البعدها فلا تُنطق، والألف الفارقة بعد واو الجماعة تُكتب ولا تُنطق. وما عليه صفر مستدير (۟) لا يُنطق وصلاً ولا وقفاً، وما عليه صفر مستطيل (۠) يُنطق عند الوقف لا الوصل نحو ألف «أنا» و«لكنّا».',[103,3,[2,4],'الألف بعد واو «ءَامَنُوا۟» فارقة لا تُنطق، ولام «ٱلصَّٰلِحَٰتِ» شمسية مدغمة لا تُنطق.']]
+],null],
+['👄','مخارج الحروف','المخرج هو محل خروج الحرف وتميّزه عن غيره. المخارج العامة خمسة: الجوف، والحلق، واللسان، والشفتان، والخيشوم. وهي سبعة عشر مخرجاً على مذهب الخليل وابن الجزري.',null,'MAKHARIJ'],
+['✨','صفات الحروف','الصفة هي كيفية تعرض للحرف عند النطق به. منها صفات لها ضد، وصفات لا ضد لها. معرفتها تعينك على إعطاء كل حرف حقه وعدم خلطه بغيره.',null,'SIFAT'],
+['⏸️','الوقف والابتداء','الوقف قطع الصوت على آخر الكلمة زمناً يُتنفس فيه عادة بنية استئناف القراءة، فإن لم تنوِ الاستئناف فهو قطع، والسكت قطع الصوت زمناً يسيراً بلا تنفس. والابتداء هو الشروع في القراءة بعد وقف أو قطع.',[
+ ['hafs','أنواع الوقف','التام: الوقف على ما تم معناه ولم يتعلق بما بعده لفظاً ولا معنى، كالوقف على رؤوس الآي غالباً. الكافي: تم معناه وتعلق بما بعده معنى لا لفظاً. الحسن: تم في نفسه وتعلق بما بعده لفظاً ومعنى، فيجوز الوقف عليه ولا يحسن الابتداء بما بعده. القبيح: ما لم يتم معناه لتعلقه الشديد بما بعده، كالوقف على المضاف دون المضاف إليه، فلا يُوقف عليه اختياراً. ومنه الاختياري والاضطراري والاختباري والانتظاري.',null],
+ ['hafs','علامات الوقف في المصحف','م: وقف لازم. لا: وقف ممنوع. ج: وقف جائز. صلى: الوصل أولى مع جواز الوقف. قلى: الوقف أولى مع جواز الوصل. ۛ: تعانق، إذا وقفت على أحد الموضعين فلا تقف على الآخر. س أو ۜ: سكتة. ۩: موضع سجود تلاوة. تنبيه: علامات الوقف الصغيرة دي ما بتظهر كلها في نص التطبيق الحالي المأخوذ من quran.js، فارجع لمصحف مطبوع عند الحاجة لضبط مواضع الوقف.',null],
+ ['hafs','سكتات حفص الأربع','يسكت حفص سكتة لطيفة بلا تنفس في أربعة مواضع: على «عِوَجًا» في الكهف ثم يبتدئ «قَيِّمًا» (وله الوقف عليها أيضاً)، وعلى «مِن مَّرْقَدِنَا» في يس، وعلى «مَنْ» في «وَقِيلَ مَنْ رَاقٍ» في القيامة فتُظهر النون ولا تُدغم في الراء، وعلى «بَلْ» في «كَلَّا بَلْ رَانَ» في المطففين فتُظهر اللام.',[18,1,[14],'السكت على «عِوَجًا» آخر الآية، ثم الابتداء بـ«قَيِّمًا» أول الآية البعدها.']],
+ ['qalqalah','كيفية الوقف','الأصل الوقف بالسكون. ويجوز الروم وهو الإتيان ببعض الحركة بصوت خفي في المضموم والمكسور، والإشمام وهو ضم الشفتين بعد إسكان الحرف المضموم إشارة إلى الضم من غير صوت. ويُوقف على تنوين الفتح بالألف، وعلى التاء المربوطة بالهاء، وتُحذف صلة هاء الكناية وقفاً.',[113,2,[3],'الوقف على «خَلَقَ» بالسكون مع قلقلة القاف.']],
+ ['silent','الابتداء بهمزة الوصل','همزة الوصل في الأسماء والأفعال تُكسر عند البدء بها، إلا إذا كان ثالث الفعل مضموماً ضماً أصلياً فتُضم نحو «ٱنظُرْ». وهمزة «ال» التعريف تُفتح عند البدء، وهمزة «ايمن الله» تُفتح كذلك.',[1,6,[0],'الابتداء بـ«ٱهْدِنَا» يكون بكسر همزة الوصل: اِهدنا.']]
+],null],
+['⭐','من خصائص رواية حفص','رواية حفص عن عاصم من طريق الشاطبية هي المشهورة في أكثر بلاد المسلمين، ولها مواضع انفردت بها أو اشتهرت، دي أهمها مما يمر عليك في التلاوة.',[
+ ['hafs','إمالة واحدة: «مَجْر۪ىٰهَا»','ليس لحفص إمالة في القرآن كله إلا في كلمة واحدة في سورة هود، يميل الألف نحو الياء إمالة كبرى.',[11,41,[5],'«مَجْر۪ىٰهَا»: الإمالة الوحيدة عند حفص.']],
+ ['hafs','تسهيل همزة واحدة: «ءَا۬عْجَمِىٌّ»','يحقق حفص الهمزتين في كلمة نحو «ءَأَنذَرْتَهُمْ»، إلا في فصلت فيسهّل الهمزة الثانية بين الهمزة والألف. وله في «ءَآلذَّكَرَيْنِ» و«ءَآللَّهُ» و«ءَآلْـَٰٔنَ» وجهان: مد الفرق ست حركات أو تسهيل الهمزة الثانية.',[41,44,[8],'«ءَا۬عْجَمِىٌّ»: الهمزة الثانية مسهلة عند حفص.']],
+ ['hafs','الإشمام أو الروم في «تَأْمَ۫نَّا»','أصلها «تأمننا» بنونين، أُدغمت الأولى في الثانية، ويُشار إلى حركة النون الأولى بالإشمام (ضم الشفتين) أو الروم (اختلاس الحركة).',[12,11,[5],'«تَأْمَ۫نَّا» في يوسف: موضع الإشمام المشهور.']],
+ ['hafs','إظهار نون «يس» و«ن» عند الوصل','يُظهر حفص النون من «يسٓ» عند الوصل بالواو من «وَٱلْقُرْءَانِ»، وكذلك نون «نٓ» مع «وَٱلْقَلَمِ»، ولا يدغمها.',[36,1,[4],'«يسٓ وَٱلْقُرْءَانِ»: النون مظهرة عند الوصل.']],
+ ['hafs','السين والصاد: «يبصط» و«المصيطرون»','يقرأ حفص «وَيَبْصُطُ» في البقرة و«بَصْطَةً» في الأعراف بالسين، و«ٱلْمُصَيْطِرُونَ» في الطور بالصاد وله فيها السين وجهاً، و«بِمُصَيْطِرٍ» في الغاشية بالصاد.',[88,22,[2],'«بِمُصَيْطِرٍ» بالصاد عند حفص.']],
+ ['hafs','«ضَعْف» في الروم بوجهين','في مواضع الروم الثلاثة لحفص وجهان في ضاد «ضَعْف»: الفتح كما هو مرسوم في المصحف، والضم.',[30,54,[4],'«مِن ضَعْفٍ»: الفتح والضم وجهان لحفص.']],
+ ['hafs','«سَلَٰسِلَا» و«قَوَارِيرَا» وقفاً','«سَلَٰسِلَا» في الإنسان يُوقف عليها بإثبات الألف أو حذفها، ووصلاً بلا ألف. و«قَوَارِيرَا» الأولى يُوقف عليها بالألف، والثانية بلا ألف، ووصلاً بلا ألف في الموضعين.',[76,15,[7],'«قَوَارِيرَا» الأولى: تُثبت الألف عند الوقف عليها.']],
+ ['hafs','ألفات تثبت وقفاً وتسقط وصلاً','ألف «أنا» و«لَّٰكِنَّا» في الكهف و«ٱلظُّنُونَا» و«ٱلرَّسُولَا» و«ٱلسَّبِيلَا» في الأحزاب: تُثبت عند الوقف وتسقط عند الوصل.',[18,38,[0],'«لَّٰكِنَّا هُوَ ٱللَّهُ»: الألف تسقط وصلاً وتثبت وقفاً.']],
+ ['hafs','هاء الكناية: استثناءات','يصل حفص هاء الكناية إذا وقعت بين متحركين، إلا «يَرْضَهُ لَكُمْ» في الزمر فبلا صلة. ويصل «فِيهِۦ مُهَانًا» في الفرقان استثناءً مع أن قبل الهاء ساكناً. ويسكّن الهاء في «أَرْجِهْ» و«فَأَلْقِهْ» و«وَيَتَّقْهِ».',[25,69,[6],'«فِيهِۦ مُهَانًا»: صلة الهاء هنا من خصائص حفص.']],
+ ['hafs','ياءات الإضافة: «وَلِىَ دِينِ» و«مَحْيَاىَ»','يسكّن حفص ياء «وَلِىَ دِينِ» في الكافرون، ويفتح ياء «مَحْيَاىَ» في الأنعام، ولكل ياء إضافة حكمها فتحاً وإسكاناً يُضبط بالتلقي.',[109,6,[2,3],'«وَلِىَ دِينِ»: الياء ساكنة عند حفص.']],
+ ['hafs','«نَخْلُقكُّم» و«مَٰلِكِ»','يدغم حفص القاف في الكاف من «أَلَمْ نَخْلُقكُّم» في المرسلات إدغاماً ناقصاً أو كاملاً وجهين، ويقرأ «مَٰلِكِ يَوْمِ ٱلدِّينِ» بالألف.',[77,20,[1],'«نَخْلُقكُّم»: إدغام القاف في الكاف عند حفص.']]
+],null],
+['📋','قائمة مواضع خصائص حفص وأكثر من وجه الملوّنة','دي كل المواضع الملوّنة في المصحف والسورة بالماجنتا (من خصائص حفص) والأحمر المنقّط (أكثر من وجه ★)، مولّدة من بيانات التلوين نفسها فما بتختلف عنها. ألف «أنا» وأخواتها عليها صفر مستطيل في الرسم (۠) فما احتاجت لوناً زائداً.',null,'HAFS_LIST']];
+/* شرح كل موضع في القائمة، بمفتاح الكلمة أو السورة:الآية:الكلمة */
+var TJ_HAFS_LABELS={
+ 'مَٰلِكِ':'بالألف عند حفص','وَيَبْصُۜطُ':'بالسين','بَصْۜطَةً':'بالسين',
+ 'ءَآلذَّكَرَيْنِ':'مد فرق 6 حركات أو تسهيل الهمزة الثانية',
+ 'ءَآللَّهُ':'مد فرق 6 حركات أو تسهيل الهمزة الثانية',
+ 'ءَآلْـَٰٔنَ':'مد فرق 6 حركات أو تسهيل الهمزة الثانية',
+ 'وَمَحْيَاىَ':'فتح ياء الإضافة','أَرْجِهْ':'إسكان هاء الكناية بلا صلة',
+ 'فَأَلْقِهْ':'إسكان هاء الكناية بلا صلة','وَيَتَّقْهِ':'إسكان هاء الكناية بلا صلة',
+ 'مَجْر۪ىٰهَا':'الإمالة الوحيدة عند حفص','تَأْمَ۫نَّا':'إشمام أو روم',
+ 'عِوَجَا':'سكتة حفص (وله الوقف) ثم «قَيِّمًا»',
+ 'لَّٰكِنَّا۠':'الألف تثبت وقفاً وتسقط وصلاً',
+ 'ٱلظُّنُونَا۠':'الألف تثبت وقفاً وتسقط وصلاً',
+ 'ٱلرَّسُولَا۠':'الألف تثبت وقفاً وتسقط وصلاً',
+ 'ٱلسَّبِيلَا۠':'الألف تثبت وقفاً وتسقط وصلاً',
+ '76:15:قَوَارِيرَا۠':'الألف تثبت وقفاً وتسقط وصلاً',
+ '76:16:قَوَارِيرَا۟':'بلا ألف وقفاً ووصلاً',
+ 'فِيهِۦ':'صلة الهاء استثناءً مع سكون ما قبلها',
+ 'ءَاتَىٰنِۦَ':'الياء مفتوحة وصلاً، وقفاً إثباتها أو حذفها',
+ 'ضَعْفٍ':'فتح الضاد أو ضمها وجهان','ضَعْفًا':'فتح الضاد أو ضمها وجهان',
+ 'يسٓ':'إظهار النون عند الوصل بالواو','نٓ':'إظهار النون عند الوصل بالواو',
+ 'مَّرْقَدِنَا':'سكتة حفص','مَنْ':'سكتة حفص وإظهار النون قبل الراء',
+ 'بَلْ':'سكتة حفص وإظهار اللام قبل الراء',
+ 'يَرْضَهُ':'ضم الهاء بلا صلة','ءَا۬عْجَمِىٌّ':'تسهيل الهمزة الثانية',
+ 'ٱلْمُصَۣيْطِرُونَ':'بالصاد وله السين وجهاً','بِمُصَيْطِرٍ':'بالصاد',
+ 'مَالِيَهْ':'سكت أو إدغام في «هَلَكَ» بعدها',
+ 'سَلَٰسِلَا۟':'الألف تثبت وقفاً أو تحذف، ووصلاً بلا ألف',
+ 'نَخْلُقكُّم':'إدغام القاف في الكاف ناقصاً أو كاملاً',
+ 'وَلِىَ':'إسكان ياء الإضافة',
+ 'مِصْرَ':'راء يجوز تفخيمها وترقيقها وقفاً ★',
+ 'مِّصْرَ':'راء يجوز تفخيمها وترقيقها وقفاً ★',
+ 'أَسْرِ':'راء يجوز تفخيمها وترقيقها وقفاً ★',
+ 'يَسْرِ':'راء يجوز تفخيمها وترقيقها وقفاً ★',
+ 'نُذُرِ':'راء يجوز تفخيمها وترقيقها وقفاً ★',
+ 'فِرْقٍ':'راء يجوز تفخيمها وترقيقها وصلاً ووقفاً ★',
+ 'عٓ':'مد العين 4 أو 6 حركات ★'};
+/* القائمة تُبنى بمسح بيانات التلوين نفسها: كل موضع hafs_specific أو
+   khulf في tajweed.js يظهر هنا بمرجعه، فلا قائمة تختلف عن المصحف. */
+function tjHafsListHTML(){
+ if(!window.TAJWEED)return '';
+ var rows=[];
+ for(var s=1;s<=114;s++)for(var a=1;a<=S[s-1].ayahs.length;a++){
+  var ann=TAJWEED[s-1][a-1],pos=0;
+  for(var i=0;i+2<ann.length;i+=3){
+   pos+=ann[i];var rule=TAJWEED_RULES[ann[i+2]];
+   if(rule!=='hafs_specific'&&rule!=='khulf')continue;
+   var word=S[s-1].ayahs[a-1].slice(pos,pos+ann[i+1]);
+   var lab=TJ_HAFS_LABELS[s+':'+a+':'+word]||TJ_HAFS_LABELS[word]||'';
+   rows.push('<tr><td>'+(rule==='khulf'?'★ أكثر من وجه':'من خصائص حفص')+
+    '</td><td class="tjL" style="color:'+(rule==='khulf'?TJ_COLORS.khulf:TJ_COLORS.hafs)+'">'+
+    word+'</td><td>سورة '+S[s-1].name+'، آية '+a+'</td><td>'+lab+'</td></tr>');}}
+ return '<table class="tjTable"><tr><th>النوع</th><th>الموضع</th><th>المرجع</th><th>الحكم</th></tr>'+
+  rows.join('')+'</table><div class="tjNote">المجموع '+rows.length+' موضعاً ملوّناً.</div>';}
+var TJ_MAKHARIJ=[
+ ['الجوف','حروف المد الثلاثة: الألف والواو والياء المدية','ا و ي'],
+ ['أقصى الحلق','أبعد الحلق مما يلي الصدر','ء ه'],
+ ['وسط الحلق','وسط الحلق','ع ح'],
+ ['أدنى الحلق','أقرب الحلق إلى الفم','غ خ'],
+ ['أقصى اللسان','أقصى اللسان مع ما يحاذيه من الحنك الأعلى','ق'],
+ ['أقصى اللسان','أقصى اللسان أسفل مخرج القاف قليلاً مع الحنك الأعلى','ك'],
+ ['وسط اللسان','وسط اللسان مع وسط الحنك الأعلى','ج ش ي'],
+ ['حافة اللسان','إحدى حافتي اللسان أو كلتاهما مع ما يحاذيها من الأضراس العليا','ض'],
+ ['أدنى حافة اللسان','أدنى حافة اللسان إلى منتهى طرفه مع ما يحاذيها من لثة الأسنان العليا','ل'],
+ ['طرف اللسان','طرف اللسان مع ما يحاذيه من لثة الأسنان العليا أسفل مخرج اللام قليلاً','ن'],
+ ['طرف اللسان','طرف اللسان مع ظهره مما يلي رأسه مع ما يحاذيه من لثة الأسنان العليا، أدخل من مخرج النون قليلاً','ر'],
+ ['طرف اللسان وأصول الثنايا','طرف اللسان مع أصول الثنايا العليا','ط د ت'],
+ ['طرف اللسان وأطراف الثنايا','طرف اللسان مع أطراف الثنايا العليا مع صفير','ص س ز'],
+ ['طرف اللسان وأطراف الثنايا','طرف اللسان مع أطراف الثنايا العليا','ظ ذ ث'],
+ ['الشفة السفلى والثنايا العليا','بطن الشفة السفلى مع أطراف الثنايا العليا','ف'],
+ ['بين الشفتين','ما بين الشفتين، بانطباقهما في الباء والميم وبانفتاحهما في الواو','و ب م'],
+ ['الخيشوم','مخرج الغنة، وهو التجويف الأنفي','الغنة']];
+var TJ_SIFAT=[
+ ['الهمس','جريان النفس عند النطق بالحرف لضعف الاعتماد على مخرجه، وضده الجهر','فحثه شخص سكت'],
+ ['الجهر','انحباس جريان النفس عند النطق بالحرف لقوة الاعتماد على مخرجه','بقية الحروف'],
+ ['الشدة','انحباس جريان الصوت عند النطق بالحرف لكمال الاعتماد على مخرجه','أجد قط بكت'],
+ ['الرخاوة','جريان الصوت عند النطق بالحرف لضعف الاعتماد على مخرجه','بقية الحروف عدا الشديدة والبينية'],
+ ['البينية','التوسط بين الشدة والرخاوة، فلا ينحبس الصوت كلياً ولا يجري كلياً','لن عمر'],
+ ['الاستعلاء','ارتفاع أقصى اللسان إلى الحنك الأعلى عند النطق بالحرف، وهو أصل التفخيم','خص ضغط قظ'],
+ ['الاستفال','انخفاض اللسان عن الحنك الأعلى، وضده الاستعلاء','بقية الحروف'],
+ ['الإطباق','انطباق طائفة من اللسان على الحنك الأعلى عند النطق بالحرف، وهو أبلغ في التفخيم','ص ض ط ظ'],
+ ['الانفتاح','عدم انطباق اللسان على الحنك الأعلى، وضده الإطباق','بقية الحروف'],
+ ['الإذلاق','خفة الحرف وسرعة النطق به لخروجه من ذلق اللسان أو الشفة','فر من لب'],
+ ['الإصمات','ثقل الحرف وامتناع انفراد حروفه أصولاً في كلمة رباعية أو خماسية، وضده الإذلاق','بقية الحروف'],
+ ['الصفير','صوت زائد يشبه صوت الطائر يخرج من بين الثنايا وطرف اللسان','ص س ز'],
+ ['القلقلة','اضطراب الحرف عند النطق به ساكناً حتى يُسمع له نبرة قوية','قطب جد'],
+ ['اللين','خروج الحرف من مخرجه بسهولة ويسر من غير كلفة','الواو والياء الساكنتان المفتوح ما قبلهما'],
+ ['الانحراف','ميل الحرف بعد خروجه إلى طرف اللسان','ل ر'],
+ ['التكرار','ارتعاد طرف اللسان عند النطق بالراء، ويُحذر من المبالغة فيه','ر'],
+ ['التفشي','انتشار الهواء في الفم عند النطق بالحرف','ش'],
+ ['الاستطالة','امتداد الصوت من أول حافة اللسان إلى آخرها','ض'],
+ ['الغنة','صوت يخرج من الخيشوم، وهي صفة لازمة للنون والميم','ن م']];
+function tjTable(rows,head){
+ return '<table class="tjTable"><tr><th>'+head[0]+'</th><th>'+head[1]+'</th><th>'+head[2]+'</th></tr>'+
+  rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="tjL">'+r[2]+'</td></tr>'}).join('')+'</table>';}
+var tjRendered=false,tjBtn=null;
+function tjResetBtns(){tjBtn=null;
+ document.querySelectorAll('.tjListenBtn').forEach(function(b){b.textContent='🎧 استمع للمثال بصوت الشيخ'});}
+function tajweedListen(btn,s,a){
+ if(tjBtn===btn&&ayahListenSurah===s&&ayahListenAyah===a&&audio.src){
+  listenAyah(s,a);
+  btn.textContent=audio.paused?'🎧 استمع للمثال بصوت الشيخ':'⏸ إيقاف مؤقت';return;}
+ var sameAyah=(ayahListenSurah===s&&ayahListenAyah===a&&audio.src);
+ tjResetBtns();
+ if(sameAyah&&!audio.paused)stopAyahListen();
+ tjBtn=btn;listenAyah(s,a);btn.textContent='⏸ إيقاف مؤقت';}
+function renderTajweed(){
+ if(tjRendered)return;tjRendered=true;
+ var h='<div class="tjHead"><b>🎨 التجويد برواية حفص</b>'+
+  '<span>رواية حفص عن عاصم من طريق الشاطبية — أحكام مختصرة بأمثلة من المصحف واستماع بصوت الشيخ.<br>'+
+  'القسم دا تعليمي مختصر، وما بيغني عن التلقي والمشافهة من شيخ متقن.</span></div>';
+ TJ_SECTIONS.forEach(function(sec,i){
+  h+='<div class="card cat" onclick="toggleCat(\'tj'+i+'\')"><div class="catIcon">'+sec[0]+'</div>'+
+   '<div class="nm">'+sec[1]+'</div><span class="icon" id="arrtj'+i+'">‹</span></div>'+
+   '<div class="items" id="cattj'+i+'"><div class="dhikr">'+sec[2]+'</div>';
+  if(sec[4]==='LEGEND'){
+   h+='<div class="tjLegend">'+TJ_LEGEND.map(function(x){
+    return '<div class="tjLeg"><span class="tjDot" style="background:'+TJ_COLORS[x[0]]+'"></span>'+
+     '<div><b style="color:'+TJ_COLORS[x[0]]+'">'+x[1]+'</b><span>'+x[2]+'</span></div></div>'}).join('')+'</div>';
+  }else if(sec[4]==='HAFS_LIST'){
+   h+=tjHafsListHTML();
+  }else if(sec[4]==='MAKHARIJ'){
+   h+=tjTable(TJ_MAKHARIJ,['المخرج','موضعه','حروفه']);
+  }else if(sec[4]==='SIFAT'){
+   h+=tjTable(TJ_SIFAT,['الصفة','معناها','حروفها']);
+  }else if(sec[3]){
+   h+=sec[3].map(tjRule).join('');
+  }
+  h+='</div>';});
+ h+='<div class="dhikr"><b>المصادر والحدود</b><div class="sub">'+
+  'تلوين المصحف والسورة: أساسه بيانات cpfair/quran-tajweed (https://github.com/cpfair/quran-tajweed)، '+
+  'وأُضيف التفخيم ومد الصلة الكبرى ومواضع أكثر من وجه من بيانات quran-ws/quran-tajweed (https://github.com/quran-ws/quran-tajweed)، '+
+  'ومواضع من خصائص حفص الموثقة فوق، وتلوين بسملة أوائل السور — والمصدران بترخيص CC BY 4.0. '+
+  'كل المواضع مضبوطة حرفاً حرفاً على نص التطبيق (quran.js، نص Tanzil العثماني) آية آية، وتُلوَّن العلامة الصغيرة مع حرفها عند العرض، '+
+  'وعند اجتماع حكمين على حرف يظهر لون الحكم الأخصّ. الإظهار والترقيق بلا لون لأنهما النطق الأصلي. '+
+  'التلوين برواية حفص عن عاصم؛ لو تلاوة نسختك برواية تانية فالتلوين ما بيطابق رواية الصوت. '+
+  'نص الأمثلة مأخوذ حرفياً من quran.js، والاستماع بآلية تشغيل الآية والتوقيتات الموجودة في التطبيق بصوت شيخ النسخة دي.</div></div>';
+ document.getElementById('tajweed').innerHTML=h;
+ tjSyncBtns();
+ var first=document.getElementById('cattj0');
+ if(first){first.style.display='block';document.getElementById('arrtj0').textContent='⌄';}}
+
 showTab('menu');
 
 /* ===== نسخة الويب PWA ===== */
@@ -2095,7 +2667,7 @@ function setReciter(r){if(!RECITERS[r])r='ahmed';RECITER=r;localStorage.setItem(
  document.getElementById('headerReciter').textContent='بصوت '+RECITERS[r].name;
  document.getElementById('reciterPhoto').src='reciter-'+r+'.jpg';
  document.getElementById('reciterPhoto').alt=RECITERS[r].name;
- ['ahmed','hajali'].forEach(function(x){document.getElementById('rec-'+x).classList.toggle('on',x===r)});}
+ Object.keys(RECITERS).forEach(function(x){document.getElementById('rec-'+x).classList.toggle('on',x===r)});}
 setReciter(RECITER);
 var remTimer=null,remCount=0;
 function dhikrNow(t){if(t!=='__distributed__')return t;remCount++;
