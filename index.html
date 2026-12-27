@@ -577,7 +577,7 @@ body.mushafMode #secHead{display:none!important}
 <button class="sm" id="repBtn" onclick="toggleRepeat()" title="تكرار">🔁</button>
 </div>
 <div class="prow">
-<button onclick="openSurah(cur)">📖 اقرأ السورة</button>
+<button onclick="openMushafAt(cur,1)">📖 اقرأ السورة</button>
 <button onclick="bookmarkSurah()">🔖 علامة</button>
 <button id="favBtn" onclick="toggleFav(cur)">🤍 المفضلة</button>
 <button id="sleepBtn" onclick="sleepTimer()">⏰ مؤقت النوم</button>
@@ -658,7 +658,7 @@ function renderFavorites(){var el=document.getElementById('favorites');if(!el)re
   h+='<div class="card" onclick="playSurah('+n+')"><div class="dia"><span>'+n+'</span></div>'+
    '<div class="nm">سورة '+s.name+'<br><span class="chip">'+(MADANI[n]?'مدنية':'مكية')+' • '+s.ayahs.length+' آية</span></div>'+
    '<button class="icon" onclick="event.stopPropagation();playSurah('+n+')" title="تشغيل">▶</button>'+
-   '<button class="icon" onclick="event.stopPropagation();openSurah('+n+')" title="قراءة">📖</button>'+
+   '<button class="icon" onclick="event.stopPropagation();openMushafAt('+n+',1)" title="قراءة">📖</button>'+
    '<button class="favDel" onclick="event.stopPropagation();removeFav('+n+')" title="حذف من المفضلة">🗑 حذف</button></div>';});
  el.innerHTML=h;}
 function renderList(){
@@ -670,7 +670,7 @@ function renderList(){
    '<div class="nm">سورة '+s.name+'<br><span class="chip">'+(MADANI[s.n]?'مدنية':'مكية')+' • '+s.ayahs.length+' آية</span></div>'+
    (b&&b.s===s.n?'<span class="icon">🔖</span>':'')+
    '<button class="icon" onclick="event.stopPropagation();toggleFav('+s.n+')" title="المفضلة">'+(isFav(s.n)?'❤️':'🤍')+'</button>'+
-   '<button class="icon" onclick="event.stopPropagation();openSurah('+s.n+')" title="قراءة">📖</button></div>';});
+   '<button class="icon" onclick="event.stopPropagation();openMushafAt('+s.n+',1)" title="قراءة">📖</button></div>';});
  if(!h)h='<div class="note">لا توجد نتائج في هذا الجزء</div>';
  if(q&&outside)h+='<div class="note">'+outside+' سورة مطابقة موجودة في جزء آخر من التطبيق</div>';
  document.getElementById('list').innerHTML=h;}
@@ -709,11 +709,12 @@ function renderResume(){var b=bookmark();
 function show(id){if(id!=='home')document.body.classList.remove('mushafMode');
  ['home','reader','playerScr'].forEach(function(x){document.getElementById(x).style.display=x===id?'block':'none'});
  document.getElementById('appHeader').style.display=(id==='home'&&curSection==='menu')?'block':'none';window.scrollTo(0,0)}
-var curSection='menu';
+var curSection='menu',mushafReturn='menu';
 function goHome(){show('home');showTab(curSection==='menu'?'menu':curSection);renderResume()}
 window.handleBack=function(){
  if(document.getElementById('home').style.display==='none'){goHome();return;}
  if(curSection==='hisn'&&hisnChapter>=0){hisnBack();return;}
+ if(curSection==='mushaf'&&mushafReturn&&mushafReturn!=='mushaf'){showTab(mushafReturn);return;}
  if(curSection!=='menu')showTab('menu');};
 /* بدايات صفحات مصحف المدينة 604 (طبعتا 1421/1441هـ) — بيانات تخطيط QCF4 بترخيص MIT، تحقق متقاطع مع QPC V2 */
 var PAGE_START=[
@@ -846,20 +847,16 @@ function setTajweedColor(on){
  tajweedOn=!!on;localStorage.setItem('tajweedColor',tajweedOn?'1':'0');
  tjSyncBtns();
  var y=window.scrollY||0,mk=document.querySelector('.ayah.mark'),mkId=mk?mk.id:'';
- if(document.getElementById('reader').style.display==='block'&&cur)openSurah(cur);
  if(document.getElementById('mushafSec').style.display!=='none')renderMushaf();
  if(mkId){var el=document.getElementById(mkId);if(el)el.classList.add('mark');}
  window.scrollTo(0,y);}
 function toggleTajweedColor(){setTajweedColor(!tajweedOn);}
 tjSyncBtns();
-function openSurah(n,ayah){if(!S[n-1])return;cur=n;var s=S[n-1];show('reader');
- var rp=document.getElementById('readerPos');
- if(rp){var p1=pageOf(n,1),p2=pageOf(n,s.ayahs.length),j1=juzOf(n,1),j2=juzOf(n,s.ayahs.length);
-  rp.textContent='📄 المصحف المدني: صفحة '+(p1===p2?p1:p1+'–'+p2)+' من 604 • الجزء '+(j1===j2?j1:j1+'–'+j2)+'';}
- document.getElementById('surahTitle').textContent='سورة '+s.name;
- var t=document.getElementById('text');t.style.fontSize=fontSize+'px';
- t.innerHTML=s.ayahs.map(function(a,i){return '<span class="ayah" id="a'+(i+1)+'" onclick="mark('+n+','+(i+1)+')">'+ayahHTML(n,i+1,a,0)+' <span class="ano">﴿'+(i+1)+'﴾</span></span> '}).join('');
- if(ayah){var el=document.getElementById('a'+ayah);if(el){el.classList.add('mark');el.scrollIntoView({block:'center'});}}}
+/* كل مدخل لقراءة المصحف (الختمة، الحفظ، البحث، المفضلة، الصوت،
+   رمضان، الأطفال، المشغل) يفتح المصحف الرئيسي المجوّد نفسه مع تقليب
+   الصفحات يميناً ويساراً — لا قارئ سورة منفصل بعد اليوم. openSurah
+   باقية كاسم قديم يحوّل للمصحف الرئيسي حتى لا يفلت أي مدخل. */
+function openSurah(n,ayah){openMushafAt(n,ayah||1);}
 function mark(s,a){/* ضغطة مولّدة بعد سحب تقليب لا تضع علامة ولا تفتح اللوحة */
  if(Date.now()<mushafSuppressClickUntil&&document.getElementById('mushafSec').style.display!=='none')return;
  localStorage.setItem('bookmark',JSON.stringify({s:s,a:a}));
@@ -964,6 +961,7 @@ function showTab(t){
  if(t==='quran')t='audio';
  if(t!=='hifz')hifzListenStop(true);
  if(t!=='tajweed'&&typeof tjBtn!=='undefined'&&tjBtn)stopAyahListen();
+ if(t==='mushaf'&&curSection!=='mushaf')mushafReturn=curSection;
  curSection=t;
  document.body.classList.toggle('mushafMode',t==='mushaf');
  if(t!=='mushaf'&&typeof mushafChromeOpen!=='undefined')mushafChromeOpen=false;
@@ -1325,7 +1323,7 @@ function renderHifz(){
  '<select id="hSurah" onchange="hifzPick()">'+opts+'</select>'+
  '<div class="hrow"><div><label>من آية</label><input id="hFrom" type="number" inputmode="numeric" min="1" value="'+hifzFrom+'"></div>'+
  '<div><label>إلى آية</label><input id="hTo" type="number" inputmode="numeric" min="1" value="'+hifzTo+'"></div></div>'+
- '<button class="bigbtn" onclick="hifzShow(true)">عرض الآيات للحفظ</button>'+
+ '<button class="bigbtn" onclick="hifzShow(true,true)">📖 عرض الآيات في المصحف الرئيسي</button>'+
  '<div class="hrow" style="margin-top:8px"><div><label>تكرار الاستماع</label>'+
  '<select id="hListenRep"><option value="1">مرة واحدة</option><option value="3" selected>3 مرات</option>'+
  '<option value="5">5 مرات</option><option value="10">10 مرات</option><option value="20">20 مرة</option></select></div></div>'+
@@ -1360,7 +1358,7 @@ function hifzClamp(){var s=S[hifzSurah-1],max=s?s.ayahs.length:1;
  if(f)f.value=hifzFrom;if(t)t.value=hifzTo;}
 function hifzWordHidden(level,idx){ /* 0=ظاهر،1=كلمة وكلمة،2=الكل عدا الأولى،3=الكل */
  if(level<=0)return false;if(level===1)return idx%2===1;if(level===2)return idx>0;return true}
-function hifzShow(scroll){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hifzLoad(),out='';
+function hifzShow(scroll,openMushaf){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hifzLoad(),out='';
  for(var a=hifzFrom;a<=hifzTo;a++){
   var words=s.ayahs[a-1].split(/\s+/).filter(Boolean);
   var wh=words.map(function(w,i){
@@ -1370,7 +1368,8 @@ function hifzShow(scroll){hifzClamp();var s=S[hifzSurah-1];if(!s)return;var h=hi
    '<div class="hmeta"><span class="ano">آية '+a+'</span>'+
    '<button class="hbtn" onclick="hifzListenAyah('+a+')">🎧 استمع</button>'+
    '<button class="hbtn'+(mem?' on':'')+'" onclick="hifzToggleMem('+a+')">'+(mem?'✓ محفوظة':'علّمها محفوظة')+'</button></div></div>';}
- var box=document.getElementById('hAyahs');if(box){box.innerHTML=out;if(scroll&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'start'});}hifzLevelTxt();}
+ var box=document.getElementById('hAyahs');if(box){box.innerHTML=out;if(scroll&&!openMushaf&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'start'});}hifzLevelTxt();
+ if(openMushaf)openMushafAt(hifzSurah,hifzFrom);}
 function hifzLevelTxt(){var t=document.getElementById('hLevelTxt');if(!t)return;
  t.textContent=['الكلمات كلها ظاهرة — اقرأ وكرر','إخفاء كلمة وكلمة — اضغط المخفية لإظهارها','مخفية كلها إلا أول كلمة — سمّع من ذاكرتك','مخفية كلها — تسميع كامل من الذاكرة'][hifzLevel];}
 function hifzHide(d){hifzLevel=d<0?0:Math.min(3,hifzLevel+d);hifzShow();}
@@ -1397,6 +1396,7 @@ function renderReview(){var el=document.getElementById('hReview');if(!el)return;
   out+='<div class="note" style="text-align:right;font-weight:bold;color:var(--ink)">'+b[0]+' ('+items.length+')</div>';
   items.forEach(function(k){var p=k.split(':'),s=S[+p[0]-1];
    out+='<div class="revitem" onclick="hifzOpen(\''+k+'\')"><span class="nm">سورة '+(s?s.name:p[0])+' — آية '+p[1]+'</span>'+
+    '<button class="hbtn" onclick="event.stopPropagation();openMushafAt('+p[0]+','+p[1]+')">📖 المصحف</button>'+
     '<button class="hbtn" onclick="event.stopPropagation();hifzReviewed(\''+k+'\')">راجعتها ✓</button></div>';});});
  if(!any)out+='<div class="note">لا توجد مراجعات قريبة — علّم آيات كمحفوظة وستظهر هنا في جدولها</div>';
  el.innerHTML=out;}
@@ -1592,7 +1592,7 @@ function renderRamadan(){
  for(var j=1;j<=30;j++){var isDone=done.indexOf(j)>=0;
   juzList+='<div class="card'+(isDone?' juzdone':'')+'"><div class="dia"><span>'+j+'</span></div>'+
    '<div class="nm">الجزء '+j+(j===day&&!isDone?' — ورد اليوم':'')+'<br><span class="chip">'+juzLabel(j)+'</span></div>'+
-   '<button class="icon" onclick="openSurah('+JUZ_START[j-1][0]+','+JUZ_START[j-1][1]+')" title="قراءة">📖</button>'+
+   '<button class="icon" onclick="openMushafAt('+JUZ_START[j-1][0]+','+JUZ_START[j-1][1]+')" title="قراءة">📖</button>'+
    '<button class="icon" onclick="playSurah('+JUZ_START[j-1][0]+')" title="استماع">▶</button>'+
    '<input type="checkbox" style="width:26px;height:26px;flex:none" '+(isDone?'checked':'')+
    ' onchange="khatmahToggle('+j+',this.checked)"></div>';}
@@ -1616,7 +1616,7 @@ function renderRamadan(){
  '<div class="sub">ورد اليوم: الجزء '+day+' — '+juzLabel(day)+'</div>'+
  '<div style="margin-top:8px"><b>تقدم الختمة: '+done.length+' من 30 جزء ('+pct+'%)</b>'+
  '<div class="pbar"><i style="width:'+pct+'%"></i></div></div>'+
- '<button class="bigbtn" onclick="openSurah('+JUZ_START[day-1][0]+','+JUZ_START[day-1][1]+')">📖 اقرأ ورد اليوم</button>'+
+ '<button class="bigbtn" onclick="openMushafAt('+JUZ_START[day-1][0]+','+JUZ_START[day-1][1]+')">📖 اقرأ ورد اليوم</button>'+
  '<button class="bigbtn ghost" onclick="khatmahReset()">ختمة جديدة (تصفير التقدم)</button></div>'+
  juzList+
  '<div class="note" style="font-weight:bold;color:var(--ink);text-align:right">🤲 أذكار وأدعية رمضان</div>'+duas;
@@ -1949,7 +1949,7 @@ function renderKhatma(){var el=document.getElementById('khatma');if(!el)return;
  var rows='';
  for(var d=1;d<=p.days;d++){var x=khWird(d,p.days),done=p.done>=x.to;
   rows+='<div class="wirdRow'+(done?' done':'')+(d===t.day&&!p.finished?' today':'')+
-   '" onclick="openSurah('+PAGE_START[x.from-1][0]+','+PAGE_START[x.from-1][1]+')">'+
+   '" onclick="openMushafAt('+PAGE_START[x.from-1][0]+','+PAGE_START[x.from-1][1]+')">'+
    '<span>'+(done?'✅':(d===t.day?'📿':'▫️'))+'</span><div class="nm">اليوم '+d+
    ' — '+khAdd(p.start,d-1)+'<br><span class="chip">صفحة '+x.from+'–'+x.to+
    ' ('+(x.to-x.from+1)+' صفحة) • '+khRangeLabel(x.from,x.to)+'</span></div>'+
@@ -1963,7 +1963,7 @@ function renderKhatma(){var el=document.getElementById('khatma');if(!el)return;
  '<div class="pbar"><i style="width:'+pct+'%"></i></div>'+
  '<div class="sub">تقدم الختمة: '+p.done+' من 604 صفحة ('+pct+'%) • باقي '+remain+' صفحة</div>'+
  (p.finished?'<button class="bigbtn" onclick="playKhatm()">🤲 اسمع دعاء ختم القرآن — الشيخ الزين</button>':
-  '<button class="bigbtn" onclick="openSurah('+nextPos[0]+','+nextPos[1]+')">📖 اقرأ من حيث وصلت — صفحة '+nextPage+'</button>'+
+  '<button class="bigbtn" onclick="openMushafAt('+nextPos[0]+','+nextPos[1]+')">📖 اقرأ من حيث وصلت — صفحة '+nextPage+'</button>'+
   '<button class="bigbtn ghost" onclick="playSurah('+nextPos[0]+')">▶ استمع بصوت القارئ من سورة '+S[nextPos[0]-1].name+'</button>'+
   '<button class="bigbtn" onclick="khMarkToday()">✅ أنجزت ورد اليوم</button>')+
  '<div class="planRow"><button onclick="khAddPages(1)">➕ صفحة</button>'+
@@ -2109,6 +2109,7 @@ function toggleMushafChrome(force){
  clearTimeout(mushafChromeTimer);
  var c=document.getElementById('mushafChrome');
  if(c)c.classList.toggle('open',mushafChromeOpen);}
+function mushafBack(){showTab(mushafReturn&&mushafReturn!=='mushaf'?mushafReturn:'menu');}
 function renderMushaf(){
  var el=document.getElementById('mushafSec');if(!el)return;
  var pg=mushafPage,r=pageRange(pg),st=r[0],en=r[1];
@@ -2143,7 +2144,7 @@ function renderMushaf(){
   (hizb1===hizb2?hizb1:hizb1+'–'+hizb2)+'</span><span>'+pg+'</span></div></div>'+
  '<div id="mushafPanel"></div>'+
  '<div id="mushafChrome'+(mushafChromeOpen?' open':'')+'" onclick="clearTimeout(mushafChromeTimer)">'+
- '<div class="mChromeTop"><button onclick="showTab(\'menu\')">‹ القائمة</button>'+
+ '<div class="mChromeTop"><button onclick="mushafBack()">‹ '+(mushafReturn&&mushafReturn!=='menu'?'رجوع':'القائمة')+'</button>'+
  '<b>المصحف — كتاب</b><button onclick="toggleDark()">🌙</button></div>'+
  '<div class="mushafJump"><select id="mSurahJump" onchange="mushafGoSurah(this.value)">'+opts+'</select>'+
  '<input id="mPageJump" type="number" inputmode="numeric" min="1" max="604" value="'+pg+'" aria-label="رقم الصفحة">'+
@@ -2205,10 +2206,11 @@ function mushafFontSize(d){
  localStorage.setItem('mushafZoom',mushafZoom);renderMushaf();}
 function openMushafAt(s,a){
  if(!S[s-1])return;
+ a=Math.min(S[s-1].ayahs.length,Math.max(1,parseInt(a,10)||1));cur=s;
  show('home');mushafPage=pageOf(s,a);showTab('mushaf');
- mark(s,a);
  var el=document.getElementById('ma-'+s+'-'+a);
- if(el)el.scrollIntoView({block:'center'});}
+ if(el){el.classList.add('mark');
+  if(el.scrollIntoView)el.scrollIntoView({block:'center'});}}
 
 /* ===== حصن المسلم كاملاً ===== */
 var hisnChapter=-1,hisnCounts={};
@@ -2374,7 +2376,7 @@ function kidCard(n,i,k){var s=S[n-1];if(!s)return '';
  return '<div class="kidcard" style="background:linear-gradient(150deg,'+KIDCOLORS[i%KIDCOLORS.length]+',#06382e)">'+
   '<div class="kn">سورة '+s.name+' '+(k[n]?'⭐':'')+'</div><div>'+s.ayahs.length+' آيات</div>'+
   '<button onclick="playSurah('+n+')">▶ اسمع</button>'+
-  '<button onclick="openSurah('+n+')">📖 اقرأ</button>'+
+  '<button onclick="openMushafAt('+n+',1)">📖 اقرأ</button>'+
   '<button onclick="kidStar('+n+')">'+(k[n]?'⭐ حفظتها':'☆ حفظتها؟')+'</button></div>';}
 function kidSection(title,list,k){
  var done=list.filter(function(n){return k[n]}).length;
