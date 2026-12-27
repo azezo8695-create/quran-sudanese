@@ -1908,6 +1908,13 @@ function khMarkToday(){var p=khLoad(),t=khToday(p),w=khWird(t.day,p.days);
  khSetDone(p,w.to,true);renderKhatma();
  alert(p.finished?'🎉 مبروك! أكملت الختمة — تقبل الله':'✓ اتسجل ورد اليوم، تقبل الله');}
 function khAddPages(n){var p=khLoad();khSetDone(p,p.done+n,true);renderKhatma();}
+/* حفظ موضع القراءة: تقليب الصفحات للأمام من صفحة الوقوف الحالية يحدّث تقدم
+   الختمة، فالخروج والرجوع يستأنف من آخر صفحة وصلها القارئ (مثال: دخل صفحة 6
+   وقلّب لصفحة 8 فيرجع لصفحة 8 وتقدمه 7 صفحات). القفز بالبحث أو الحفظ أو
+   المفضلة لصفحة بعيدة لا يغيّر تقدم الختمة، لأن المزامنة تشترط أن تكون
+   الصفحة التالية مباشرة بعد آخر صفحة منجزة. */
+function khSyncReading(pg){try{var p=khLoad();
+ if(pg===p.done+2)khSetDone(p,pg-1,true);}catch(e){}}
 function khSetExact(){var i=document.getElementById('khExact');
  var n=i?parseInt(i.value,10):NaN;
  if(isNaN(n)||n<0||n>KH_PAGES){alert('اكتب رقم صفحة من 0 إلى 604');return;}
@@ -1931,7 +1938,14 @@ function khAlertTick(){if(window.QuranNative)return;var p=khLoad();if(!p.alertOn
  if('Notification' in window&&Notification.permission==='granted'){
   try{new Notification('📿 ورد اليوم',{body:'حان وقت وردك اليومي من القرآن الكريم'});}catch(e){}}}
 function renderKhatma(){var el=document.getElementById('khatma');if(!el)return;
- var p=khLoad(),t=khToday(p),w=khWird(t.day,p.days);
+ var p=khLoad();
+ /* ترحيل لمرة واحدة: من قرأ وقلّب قبل هذا الإصلاح صفحته الأخيرة محفوظة في
+    mushafPage لكن تقدم الختمة لم يتحدث، فيُزامَن إذا كانت قريبة من موضعه. */
+ if(!localStorage.getItem('khReadMigV42')){
+  localStorage.setItem('khReadMigV42','1');
+  var mp=parseInt(localStorage.getItem('mushafPage'),10)||0;
+  if(mp>p.done+1&&mp<=p.done+25){khSetDone(p,mp-1,true);p=khLoad();}}
+ var t=khToday(p),w=khWird(t.day,p.days);
  var pct=Math.round(p.done*100/KH_PAGES),remain=KH_PAGES-p.done;
  var behind=w.to-p.done,todayPages=+p.history[khKey(new Date())]||0;
  var finish=khAdd(p.start,p.days-1);
@@ -1998,7 +2012,7 @@ function renderKhatma(){var el=document.getElementById('khatma');if(!el)return;
 var mushafPage=Math.min(604,Math.max(1,parseInt(localStorage.getItem('mushafPage'),10)||1));
 /* حجم الخط يُحسب تلقائياً في كل صفحة ليملأ النص الشاشة كاملة (fitMushafText)،
    وزرا التكبير/التصغير يضبطان نسبة فوق هذا الحجم: أكبر من 1 يمرّر النص داخل الصفحة. */
-var mushafZoom=Math.min(1.6,Math.max(0.7,parseFloat(localStorage.getItem('mushafZoom'))||1));
+var mushafZoom=Math.min(2.2,Math.max(0.7,parseFloat(localStorage.getItem('mushafZoom'))||1));
 var mushafChromeOpen=false,mushafChromeHinted=false,mushafChromeTimer=0;
 /* بدايات الأحزاب الستين في المصحف المدني (الحزب نصف الجزء) */
 var HIZB_START=[[1,1],[2,75],[2,142],[2,203],[2,253],[3,15],[3,93],[3,171],[4,24],[4,88],
@@ -2066,7 +2080,49 @@ document.addEventListener('keydown',function(e){
  if(e.key==='ArrowLeft')mushafTurn(1);
  else if(e.key==='ArrowRight')mushafTurn(-1);});
 function attachMushafSwipe(pageEl){
- var tx=0,ty=0,dx=0,dy=0,lock=0,active=false;
+ var tx=0,ty=0,dx=0,dy=0,lock=0,active=false,pinch=null,pinchBadgeTimer=0;
+ /* تكبير وتصغير بلمس إصبعين (pinch): أثناء الحركة يُعايَن الحجم بتحويل
+    بصري سريع على جسم الصفحة، وعند رفع الإصبعين يُثبَّت حجم الخط فعلاً
+    ويُحفظ، فيبقى النص واضحاً ويمرّر داخل الصفحة إذا كبر عن الشاشة.
+    إصبع واحد يقلّب الصفحات كالمعتاد، وإصبعان لا يقلّبان أبداً. */
+ function pinchDist(e){var a=e.touches[0],b=e.touches[1];
+  return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+ function pinchBadge(z){
+  var bd=document.getElementById('mZoomBadge');
+  if(!bd){bd=document.createElement('div');bd.id='mZoomBadge';
+   bd.style.cssText='position:absolute;top:58px;left:12px;'+
+    'z-index:5;background:rgba(7,35,26,.88);color:#f5edd8;border:1px solid #c9a227;'+
+    'border-radius:999px;padding:5px 16px;font-family:sans-serif;font-size:16px;'+
+    'font-weight:bold;pointer-events:none;direction:ltr';
+   pageEl.appendChild(bd);}
+  bd.textContent='🔍 '+Math.round(z*100)+'%';bd.style.display='block';
+  clearTimeout(pinchBadgeTimer);}
+ function pinchStart(e){
+  cancel();
+  pinch={d0:Math.max(1,pinchDist(e)),z0:mushafZoom,z:mushafZoom};
+  mushafSuppressClickUntil=Date.now()+450;pinchBadge(mushafZoom);}
+ function pinchMove(e){
+  if(e.cancelable)e.preventDefault();
+  var z=Math.min(2.2,Math.max(0.7,pinch.z0*pinchDist(e)/pinch.d0));
+  pinch.z=z;
+  var bodyEl=document.getElementById('mBody');
+  if(bodyEl){bodyEl.style.transformOrigin='center center';
+   bodyEl.style.transform='scale('+(z/pinch.z0)+')';}
+  mushafSuppressClickUntil=Date.now()+450;pinchBadge(z);}
+ function pinchEnd(commit){
+  if(!pinch)return;
+  var z=pinch.z;pinch=null;
+  var bodyEl=document.getElementById('mBody');
+  if(bodyEl)bodyEl.style.transform='';
+  mushafSuppressClickUntil=Date.now()+450;
+  if(commit&&Math.abs(z-mushafZoom)>0.01){
+   mushafZoom=Math.round(z*100)/100;
+   localStorage.setItem('mushafZoom',mushafZoom);
+   fitMushafText();}
+  pinchBadge(mushafZoom);
+  pinchBadgeTimer=setTimeout(function(){
+   var bd=document.getElementById('mZoomBadge');
+   if(bd)bd.style.display='none';},900);}
  function start(x,y){tx=x;ty=y;dx=0;dy=0;lock=0;active=true;pageEl.style.transition='none';}
  function move(x,y,ev){if(!active)return;dx=x-tx;dy=y-ty;
   if(!lock&&Math.max(Math.abs(dx),Math.abs(dy))>12)
@@ -2080,13 +2136,17 @@ function attachMushafSwipe(pageEl){
  function cancel(){active=false;
   pageEl.style.transition='transform .18s ease';pageEl.style.transform='';}
  pageEl.addEventListener('touchstart',function(e){
-  if(e.touches.length>1){cancel();return;}
-  var t=e.changedTouches[0];start(t.clientX,t.clientY);},{passive:true});
+  if(e.touches.length===2){pinchStart(e);if(e.cancelable)e.preventDefault();return;}
+  if(e.touches.length>2||pinch)return;
+  var t=e.changedTouches[0];start(t.clientX,t.clientY);},{passive:false});
  pageEl.addEventListener('touchmove',function(e){
+  if(pinch){if(e.touches.length>=2)pinchMove(e);return;}
   var t=e.changedTouches[0];move(t.clientX,t.clientY,e);},{passive:false});
  pageEl.addEventListener('touchend',function(e){
+  if(pinch){if(e.touches.length<2)pinchEnd(true);return;}
   var t=e.changedTouches[0];end(t.clientX,t.clientY);},{passive:true});
- pageEl.addEventListener('touchcancel',cancel,{passive:true});
+ pageEl.addEventListener('touchcancel',function(){
+  if(pinch)pinchEnd(false);else cancel();},{passive:true});
  pageEl.addEventListener('mousedown',function(e){start(e.clientX,e.clientY);});
  pageEl.addEventListener('mousemove',function(e){if(e.buttons)move(e.clientX,e.clientY,e);});
  pageEl.addEventListener('mouseup',function(e){end(e.clientX,e.clientY);});
@@ -2195,14 +2255,16 @@ window.addEventListener('resize',function(){
  if(sec&&sec.style.display!=='none')fitMushafText();});
 function mushafTurn(d){
  var pg=Math.min(604,Math.max(1,mushafPage+d));
- if(pg===mushafPage)return;mushafPage=pg;renderMushaf();window.scrollTo(0,0);}
+ if(pg===mushafPage)return;mushafPage=pg;
+ if(d>0&&typeof khSyncReading==='function')khSyncReading(pg);
+ renderMushaf();window.scrollTo(0,0);}
 function mushafGoPage(v){
  var pg=parseInt(v,10);
  if(!pg||pg<1||pg>604){alert('اكتب رقم صفحة من 1 إلى 604');return;}
  mushafPage=pg;renderMushaf();window.scrollTo(0,0);}
 function mushafGoSurah(n){mushafPage=pageOf(+n,1);renderMushaf();window.scrollTo(0,0);}
 function mushafFontSize(d){
- mushafZoom=Math.min(1.6,Math.max(0.7,Math.round((mushafZoom+d*0.1)*10)/10));
+ mushafZoom=Math.min(2.2,Math.max(0.7,Math.round((mushafZoom+d*0.1)*10)/10));
  localStorage.setItem('mushafZoom',mushafZoom);renderMushaf();}
 function openMushafAt(s,a){
  if(!S[s-1])return;
@@ -2660,6 +2722,43 @@ function renderTajweed(){
  tjSyncBtns();
  var first=document.getElementById('cattj0');
  if(first){first.style.display='block';document.getElementById('arrtj0').textContent='⌄';}}
+
+// فحص تحديث داخل التطبيق: يقارن رقم النسخة بملف version.json على GitHub Pages
+var APP_VERSION_CODE=34, APP_VERSION_NAME='4.2';
+function checkForUpdate(force){
+ try{
+  var last=+localStorage.getItem('updCheckAt')||0;
+  if(!force && Date.now()-last<12*3600*1000) return;
+  localStorage.setItem('updCheckAt',String(Date.now()));
+  fetch('https://azezo8695-create.github.io/quran-sudanese/version.json?t='+Date.now(),{cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(v){
+     if(!v||!(v.versionCode>APP_VERSION_CODE)) return;
+     if(!force && +localStorage.getItem('updDismissed')===v.versionCode) return;
+     showUpdateBanner(v);
+   }).catch(function(){});
+ }catch(e){}
+}
+function showUpdateBanner(v){
+ var old=document.getElementById('updBanner'); if(old) old.remove();
+ var url='https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-'+RECITER+'.apk';
+ var d=document.createElement('div'); d.id='updBanner';
+ d.style.cssText='position:fixed;left:10px;right:10px;bottom:14px;z-index:9999;background:#0b3d2e;color:#fff;border:2px solid #d4af37;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-family:inherit;direction:rtl;text-align:right';
+ d.innerHTML='<div style="font-size:19px;font-weight:bold;margin-bottom:6px">📥 في تحديث جديد للتطبيق'+(v.versionName?' — نسخة '+v.versionName:'')+'</div>'
+  +'<div style="font-size:16px;opacity:.92;margin-bottom:12px">'+(v.message||'نزّل النسخة الجديدة وثبّتها فوق القديمة بدون حذف، بياناتك وموضع قراءتك بيبقوا زي ما هم.')+'</div>'
+  +'<div style="display:flex;gap:10px"><button id="updGo" style="flex:1;background:#d4af37;color:#0b3d2e;border:0;border-radius:12px;padding:12px;font-size:18px;font-weight:bold">نزّل التحديث</button>'
+  +'<button id="updLater" style="background:transparent;color:#fff;border:1px solid #ffffff88;border-radius:12px;padding:12px 18px;font-size:16px">بعدين</button></div>';
+ document.body.appendChild(d);
+ document.getElementById('updGo').onclick=function(){
+   try{ if(window.QuranNative&&QuranNative.openUrl){QuranNative.openUrl(url);return;} }catch(e){}
+   window.open(url,'_blank');
+ };
+ document.getElementById('updLater').onclick=function(){
+   try{localStorage.setItem('updDismissed',String(v.versionCode));}catch(e){}
+   d.remove();
+ };
+}
+/* web: no apk update banner */
 
 showTab('menu');
 
