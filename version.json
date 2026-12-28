@@ -1,6 +1,1 @@
-{
- "versionCode": 36,
- "versionName": "4.4",
- "message": "تحديث جديد: إصلاح تشغيل التلاوة والرجوع من المصحف للمشغّل، وملاحظات تجويد كاملة في التسميع (تحميل اختياري 23.4MB مرة واحدة)، وحجم أخف. نزّل وثبّت فوق القديم بدون حذف.",
- "downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html"
-}
+{"downloadPage":"https://azezo8695-create.github.io/quran-sudanese/download.html","message":"تحديث جديد: إصلاح اختيار الآيات في الحفظ والتسميع — اختيار السورة يظهر آياتها كلها من أول آية لآخر آية. نزّل وثبّت فوق القديم بدون حذف.","versionCode":37,"versionName":"4.5"}

@@ -1399,7 +1399,7 @@ function hifzProgress(n){var h=hifzLoad(),s=S[n-1];if(!s)return 0;var c=0;
  for(var a=1;a<=s.ayahs.length;a++)if(h.mem[n+':'+a])c++;
  return Math.round(c*100/s.ayahs.length)}
 function hifzTotal(){var h=hifzLoad();return Object.keys(h.mem).length}
-var hifzSurah=Math.min(114,Math.max(1,parseInt(localStorage.getItem('hifzSurah'),10)||1)),hifzFrom=1,hifzTo=5,hifzLevel=0;
+var hifzSurah=Math.min(114,Math.max(1,parseInt(localStorage.getItem('hifzSurah'),10)||1)),hifzFrom=1,hifzTo=(window.S&&S[hifzSurah-1]?S[hifzSurah-1].ayahs.length:1),hifzLevel=0;
 function renderHifz(){
  var el=document.getElementById('hifz');if(!el)return;
  var opts=S.filter(function(s){return inRange(s.n)}).map(function(s){
@@ -1413,8 +1413,8 @@ function renderHifz(){
  el.innerHTML=
  '<div class="dhikr"><b>📖 نظام حفظ القرآن</b><div class="sub">مجموع ما حفظته: '+hifzTotal()+' آية.</div>'+
  '<select id="hSurah" onchange="hifzPick()">'+opts+'</select>'+
- '<div class="hrow"><div><label>من آية</label><input id="hFrom" type="number" inputmode="numeric" min="1" value="'+hifzFrom+'"></div>'+
- '<div><label>إلى آية</label><input id="hTo" type="number" inputmode="numeric" min="1" value="'+hifzTo+'"></div></div>'+
+ '<div class="hrow"><div><label>من آية</label><input id="hFrom" type="number" inputmode="numeric" min="1" max="'+(s?s.ayahs.length:1)+'" value="'+hifzFrom+'"></div>'+
+ '<div><label>إلى آية</label><input id="hTo" type="number" inputmode="numeric" min="1" max="'+(s?s.ayahs.length:1)+'" value="'+hifzTo+'"></div></div>'+
  '<button class="bigbtn" onclick="hifzShow(true,true)">📖 عرض الآيات في المصحف الرئيسي</button>'+
  '<div class="hrow" style="margin-top:8px"><div><label>تكرار الاستماع</label>'+
  '<select id="hListenRep"><option value="1">مرة واحدة</option><option value="3" selected>3 مرات</option>'+
@@ -1442,7 +1442,7 @@ function renderHifz(){
  '<div id="hReview"></div>';
  hifzShow();renderReview();toggleHRepCustom();hifzRepeatStatus();hifzListenBar();}
 function hifzPick(){hifzSurah=+document.getElementById('hSurah').value;
- localStorage.setItem('hifzSurah',hifzSurah);hifzFrom=1;hifzTo=Math.min(5,S[hifzSurah-1].ayahs.length);hifzLevel=0;renderHifz();}
+ localStorage.setItem('hifzSurah',hifzSurah);hifzFrom=1;hifzTo=S[hifzSurah-1].ayahs.length;hifzLevel=0;renderHifz();}
 function hifzClamp(){var s=S[hifzSurah-1],max=s?s.ayahs.length:1;
  var f=document.getElementById('hFrom'),t=document.getElementById('hTo');
  if(f)hifzFrom=Math.max(1,Math.min(max,parseInt(f.value,10)||1));
@@ -2863,7 +2863,7 @@ function renderTajweed(){
  if(first){first.style.display='block';document.getElementById('arrtj0').textContent='⌄';}}
 
 // فحص تحديث داخل التطبيق: يقارن رقم النسخة بملف version.json على GitHub Pages
-var APP_VERSION_CODE=36, APP_VERSION_NAME='4.4';
+var APP_VERSION_CODE=37, APP_VERSION_NAME='4.5';
 function checkForUpdate(force){
  try{
   var last=+localStorage.getItem('updCheckAt')||0;
@@ -3040,9 +3040,9 @@ function renderTasmee(fromEvent){
  '<div class="tsCard" id="tsHisnCard">'+tsHisnHtml()+'</div>'+
 
  '<div class="tsCard"><h3>اختيار المقطع</h3>'+
- '<div class="tsLbl">السورة</div><select id="tsSurahSel" onchange="tsPick()">'+opts+'</select>'+
- '<div class="hrow"><div><div class="tsLbl">من آية</div><input id="tsFromIn" type="number" inputmode="numeric" min="1" value="'+tsFrom+'" onchange="tsPick()"></div>'+
- '<div><div class="tsLbl">إلى آية</div><input id="tsToIn" type="number" inputmode="numeric" min="1" value="'+tsTo+'" onchange="tsPick()"></div></div>'+
+ '<div class="tsLbl">السورة</div><select id="tsSurahSel" onchange="tsPickSurah()">'+opts+'</select>'+
+ '<div class="hrow"><div><div class="tsLbl">من آية</div><input id="tsFromIn" type="number" inputmode="numeric" min="1" max="'+((window.S&&S[tsSurah-1])?S[tsSurah-1].ayahs.length:1)+'" value="'+tsFrom+'" onchange="tsPick()"></div>'+
+ '<div><div class="tsLbl">إلى آية</div><input id="tsToIn" type="number" inputmode="numeric" min="1" max="'+((window.S&&S[tsSurah-1])?S[tsSurah-1].ayahs.length:1)+'" value="'+tsTo+'" onchange="tsPick()"></div></div>'+
  '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px;cursor:pointer">'+
  '<input type="checkbox" id="tsShowChk" '+(tsShowText?'checked':'')+' onchange="tsShowText=this.checked;tsRenderResult()" style="width:20px;height:20px;accent-color:#c9a227"> إظهار النص أثناء التسميع</label></div>'+
 
@@ -3083,8 +3083,13 @@ function tsStartRecTimer(){tsStopRecTimer();
   var rt=document.getElementById('tsRecTime');
   if(rt)rt.textContent='⏱ '+tsFmtSec(tsState.recSeconds);},500);}
 function tsStopRecTimer(){if(tsRecTimer){clearInterval(tsRecTimer);tsRecTimer=null}}
-function tsPick(){
+function tsPickSurah(){
  var sel=document.getElementById('tsSurahSel');if(sel)tsSurah=+sel.value||112;
+ tsFrom=1;tsTo=(window.S&&S[tsSurah-1])?S[tsSurah-1].ayahs.length:1;
+ if(tsListening)tsStopNative(true);
+ tsResult=null;tsResultFinal=false;tsStatusMsg='';tsHisnResult=null;tsHisnMsg='';renderTasmee(true);
+}
+function tsPick(){
  var max=(window.S&&S[tsSurah-1]&&S[tsSurah-1].ayahs.length)||4;
  tsFrom=Math.min(max,Math.max(1,parseInt(document.getElementById('tsFromIn').value,10)||1));
  tsTo=Math.min(max,Math.max(tsFrom,parseInt(document.getElementById('tsToIn').value,10)||tsFrom));
