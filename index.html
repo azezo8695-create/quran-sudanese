@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="قرآن كريم">
 <title>قرآن كريم — قراء سودانية</title>
 <style>
-@font-face{font-family:'Scheherazade New';src:url('ScheherazadeNew-Regular.ttf') format('truetype');font-weight:normal}
-@font-face{font-family:'Scheherazade New';src:url('ScheherazadeNew-Bold.ttf') format('truetype');font-weight:bold}
+@font-face{font-family:'Scheherazade New';src:url('ScheherazadeNew-Regular.woff2') format('woff2');font-weight:normal}
+@font-face{font-family:'Scheherazade New';src:url('ScheherazadeNew-Bold.woff2') format('woff2');font-weight:bold}
 :root{--bg:#f7f3e8;--card:#fffdf6;--ink:#17352e;--mut:#6b7a72;--acc:#0b5d4e;--gold:#c9a227;--line:#e7dfca}
 body.dark{--bg:#0e1a17;--card:#16241f;--ink:#f0e9d6;--mut:#9db3a8;--acc:#2e9e7f;--line:#263a33}
 *{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(rgba(11,93,78,.07) 1.5px,transparent 1.5px);background-size:26px 26px}
@@ -564,6 +564,7 @@ body.mushafMode #secHead{display:none!important}
 .tsW.p,.tsW.c{color:#9aa79e}
 .tsCnt.k{color:#e8cf7a;border-color:#c9a227;background:rgba(201,162,39,.16)}
 .tsLegend b.k{color:#e8cf7a}
+.tsMaddChip{display:inline-block;border:1px solid rgba(46,158,127,.6);color:#8fe3c3;background:rgba(46,158,127,.16);border-radius:14px;padding:1px 9px;font-size:12.5px;font-weight:bold;margin:2px 2px 0 0;white-space:nowrap}
 .tsWarn{background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.65);border-radius:14px;
  padding:9px 12px;margin-top:10px;line-height:1.8;font-size:14.5px;color:#f0e9d6}
 .recRow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}.recBtn{flex:1 1 42%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 4px;font-size:16px;font-weight:bold;cursor:pointer}.recBtn.on{border-color:var(--gold);background:var(--acc);color:#fff}</style></head><body>
@@ -782,11 +783,12 @@ function renderResume(){var b=bookmark();
 function show(id){if(id!=='home')document.body.classList.remove('mushafMode');
  ['home','reader','playerScr'].forEach(function(x){document.getElementById(x).style.display=x===id?'block':'none'});
  document.getElementById('appHeader').style.display=(id==='home'&&curSection==='menu')?'block':'none';window.scrollTo(0,0)}
-var curSection='menu',mushafReturn='menu';
+var curSection='menu',mushafReturn='menu',mushafReturnPlayer=false;
 function goHome(){show('home');showTab(curSection==='menu'?'menu':curSection);renderResume()}
 window.handleBack=function(){
  if(document.getElementById('home').style.display==='none'){goHome();return;}
  if(curSection==='hisn'&&hisnChapter>=0){hisnBack();return;}
+ if(curSection==='mushaf'&&mushafReturnPlayer){mushafBack();return;}
  if(curSection==='mushaf'&&mushafReturn&&mushafReturn!=='mushaf'){showTab(mushafReturn);return;}
  if(curSection!=='menu')showTab('menu');};
 /* بدايات صفحات مصحف المدينة 604 (طبعتا 1421/1441هـ) — بيانات تخطيط QCF4 بترخيص MIT، تحقق متقاطع مع QPC V2 */
@@ -1149,7 +1151,8 @@ function renderSettings(){
  'تلوين أحكام التجويد: بيانات cpfair/quran-tajweed (https://github.com/cpfair/quran-tajweed) وquran-ws/quran-tajweed (https://github.com/quran-ws/quran-tajweed) بترخيص CC BY 4.0، مع إعادة ضبط مواضع الحروف على نص التطبيق. '+
  'التلاوة بث بالنت من archive.org؛ تلاوة الشيخ نورين محمد صديق برواية الدوري عن أبي عمرو، والنص المكتوب وتلوين التجويد برواية حفص. '+
 'حصن المسلم: سعيد بن علي بن وهف القحطاني — بيانات OpenDua dataset v0.0.5 (https://opendua.org) by Ihsan Labs at the Human Development Fund, CC BY 4.0، وعناوين الأبواب والمراجع من asellam/HisnElMuslim © Abdellah SELLAM, MIT. '+
- 'التسميع: محرك ونموذج Golden Quran Tasmee Engine (https://github.com/Golden-Quran/tasmee-engine) — الكود بترخيص Unlicense وأوزان النموذج بترخيص CC BY-SA 4.0.</div></div>';
+ 'التسميع: محرك ونموذج Golden Quran Tasmee Engine (https://github.com/Golden-Quran/tasmee-engine) — الكود بترخيص Unlicense وأوزان النموذج بترخيص CC BY-SA 4.0. '+
+ 'ملاحظات التجويد الكاملة: نموذج HisnLabs Tajweed v2 وقواعد imam (Apache-2.0) مع ONNX Runtime (MIT) وبيانات مرجع مولّدة بـquran-transcript — تحليل مساعد للمراجعة، ما حكم نهائي ولا يغني عن شيخ.</div></div>';
  try{var r=JSON.parse(localStorage.getItem('reminder')||'null');
   if(r&&r.t)document.getElementById('remText').value=r.t;
   if(r&&r.silent===false)document.getElementById('remSilent').checked=false;
@@ -1212,8 +1215,19 @@ function playSurah(n){if(!inRange(n)||!S[n-1])return;saveListenPos();stopKhatm()
  audio.src=surahAudioUrl(n);var _pp=audio.play();if(_pp&&_pp.catch)_pp.catch(function(){});
  if(audio.readyState>=1)applyPendingSeek();
  document.getElementById('pSurah').textContent='سورة '+S[n-1].name;updateFavBtn();show('playerScr');}
+function safePlay(){var pp;try{pp=audio.play();}catch(e){pp=null;}
+ if(pp&&pp.catch)pp.catch(function(){
+  /* رفض التشغيل أو خطأ تحميل: أعد تحميل نفس السورة من نفس الموضع مرة واحدة */
+  if(audio.dataset.retried)return;audio.dataset.retried='1';
+  var t=audio.currentTime||0,src=audio.src;
+  audio.src=src;audio.load();
+  var onMeta=function(){audio.removeEventListener('loadedmetadata',onMeta);
+   try{if(t>0)audio.currentTime=t;}catch(e){}
+   var p2;try{p2=audio.play();}catch(e){p2=null;}
+   if(p2&&p2.catch)p2.catch(function(){});};
+  audio.addEventListener('loadedmetadata',onMeta);});}
 function togglePlay(){if(!audio.src){playSurah(cur||RANGE[0]);return}
- if(audio.paused){stopKhatm();audio.play();}else{userStopAudio();audio.pause();}}
+ if(audio.paused){stopKhatm();delete audio.dataset.retried;safePlay();}else{userStopAudio();audio.pause();}}
 function step(d){if(shuffle&&d>0){playSurah(RANGE[0]+Math.floor(Math.random()*(RANGE[1]-RANGE[0]+1)));return}
  var n=cur+d;if(inRange(n))playSurah(n);}
 function toggleRepeat(){repeat=!repeat;document.getElementById('repBtn').classList.toggle('on',repeat);}
@@ -1357,7 +1371,7 @@ if('mediaSession' in navigator){
   navigator.mediaSession.setActionHandler('seekto',function(d){mediaCmd('seek',(d.seekTime||0)*1000)});
  }catch(e){}}
 
-audio.onplay=function(){window.__focusPaused=false;window.__noAutoResume=false;document.getElementById('playBtn').textContent='⏸';notifyPlayback();};
+audio.onplay=function(){delete audio.dataset.retried;window.__focusPaused=false;window.__noAutoResume=false;document.getElementById('playBtn').textContent='⏸';notifyPlayback();};
 audio.onpause=function(){document.getElementById('playBtn').textContent='▶';saveListenPos();notifyPlayback();};
 audio.onloadedmetadata=function(){applyPendingSeek();notifyPlayback();};
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveListenPos();});
@@ -2285,7 +2299,8 @@ function toggleMushafChrome(force){
  clearTimeout(mushafChromeTimer);
  var c=document.getElementById('mushafChrome');
  if(c)c.classList.toggle('open',mushafChromeOpen);}
-function mushafBack(){showTab(mushafReturn&&mushafReturn!=='mushaf'?mushafReturn:'menu');}
+function mushafBack(){if(mushafReturnPlayer){mushafReturnPlayer=false;show('playerScr');return;}
+ showTab(mushafReturn&&mushafReturn!=='mushaf'?mushafReturn:'menu');}
 function renderMushaf(){
  var el=document.getElementById('mushafSec');if(!el)return;
  var pg=mushafPage,r=pageRange(pg),st=r[0],en=r[1];
@@ -2320,7 +2335,7 @@ function renderMushaf(){
   (hizb1===hizb2?hizb1:hizb1+'–'+hizb2)+'</span><span>'+pg+'</span></div></div>'+
  '<div id="mushafPanel"></div>'+
  '<div id="mushafChrome'+(mushafChromeOpen?' open':'')+'" onclick="clearTimeout(mushafChromeTimer)">'+
- '<div class="mChromeTop"><button onclick="mushafBack()">‹ '+(mushafReturn&&mushafReturn!=='menu'?'رجوع':'القائمة')+'</button>'+
+ '<div class="mChromeTop"><button onclick="mushafBack()">‹ '+((mushafReturnPlayer||(mushafReturn&&mushafReturn!=='menu'))?'رجوع':'القائمة')+'</button>'+
  '<b>المصحف — كتاب</b><button onclick="toggleDark()">🌙</button></div>'+
  '<div class="mushafJump"><select id="mSurahJump" onchange="mushafGoSurah(this.value)">'+opts+'</select>'+
  '<input id="mPageJump" type="number" inputmode="numeric" min="1" max="604" value="'+pg+'" aria-label="رقم الصفحة">'+
@@ -2392,6 +2407,7 @@ function mushafFontSize(d){
 function openMushafAt(s,a){
  if(!S[s-1])return;
  a=Math.min(S[s-1].ayahs.length,Math.max(1,parseInt(a,10)||1));cur=s;
+ mushafReturnPlayer=document.getElementById('playerScr').style.display==='block';
  show('home');mushafPage=pageOf(s,a);showTab('mushaf');
  var el=document.getElementById('ma-'+s+'-'+a);
  if(el){el.classList.add('mark');
@@ -2847,7 +2863,7 @@ function renderTajweed(){
  if(first){first.style.display='block';document.getElementById('arrtj0').textContent='⌄';}}
 
 // فحص تحديث داخل التطبيق: يقارن رقم النسخة بملف version.json على GitHub Pages
-var APP_VERSION_CODE=35, APP_VERSION_NAME='4.3';
+var APP_VERSION_CODE=36, APP_VERSION_NAME='4.4';
 function checkForUpdate(force){
  try{
   var last=+localStorage.getItem('updCheckAt')||0;
@@ -2893,6 +2909,9 @@ var tsSurah=112,tsFrom=1,tsTo=4,tsShowText=true,tsListening=false,tsResult=null;
 var tsState={modelReady:false,downloading:false,listening:false,hasRecording:false,recSeconds:0};
 var tsDl={pct:0,mb:0,totalMb:21},tsDlError='',tsStatusMsg='',tsPlaying=false;
 var tsAnalyzing=false,tsResultFinal=false,tsSuppressStore=false,tsLevel=0,tsSpeech=false;
+/* HisnLabs: ملاحظات تجويد كاملة بعد التسميع (تحميل اختياري منفصل) */
+var tsHisn={ready:false,downloading:false,supported:true,analyzing:false,dlMb:23.4,phoneMb:42.7};
+var tsHisnDl={pct:0,mb:0,totalMb:23.4},tsHisnError='',tsHisnResult=null,tsHisnAnalyzing=false,tsHisnMsg='';
 var tsRecTimer=null,tsRecStart=0,tsRecBase=0;
 function tsNative(){var n=window.QuranNative;
  return (n&&typeof n.tasmeeState==='function'&&typeof n.tasmeeStart==='function')?n:null}
@@ -2900,8 +2919,15 @@ function tsModel(){return !!tsState.modelReady}
 function tsSyncState(){var n=tsNative();if(!n)return;
  try{var s=n.tasmeeState();if(typeof s==='string')s=JSON.parse(s);
   if(s&&typeof s==='object')tsApplyState(s);}catch(e){}}
+function tsHisnNative(){var n=window.QuranNative;
+ return (n&&typeof n.hisnDownload==='function'&&typeof n.hisnAnalyze==='function')?n:null}
 function tsApplyState(s){
  tsState.modelReady=!!s.modelReady;tsState.downloading=!!s.downloading;
+ if(typeof s.hisnReady!=='undefined'){
+  tsHisn.ready=!!s.hisnReady;tsHisn.downloading=!!s.hisnDownloading;
+  tsHisn.supported=s.hisnSupported!==false;tsHisn.analyzing=!!s.hisnAnalyzing;
+  if(typeof s.hisnDlMb==='number'&&s.hisnDlMb>0)tsHisn.dlMb=s.hisnDlMb;
+  if(typeof s.hisnPhoneMb==='number'&&s.hisnPhoneMb>0)tsHisn.phoneMb=s.hisnPhoneMb;}
  tsState.listening=!!s.listening;tsState.hasRecording=!!s.hasRecording;
  if(typeof s.recSeconds==='number'&&isFinite(s.recSeconds))tsState.recSeconds=Math.max(0,s.recSeconds);
  var was=tsListening;tsListening=tsState.listening;
@@ -3011,6 +3037,7 @@ function renderTasmee(fromEvent){
  (typeof RECITER!=='undefined'&&RECITER==='nourin'
   ?'<div class="tsWarn">⚠ التسميع هنا برواية <b>حفص</b>، وتلاوة الشيخ نورين في هذا التطبيق برواية <b>الدوري</b> — فقراءة دوري صحيحة ممكن تظهر مختلفة هنا، وما تعتبرها خطأ.</div>':'')+
  '<div id="tsDlWrap" style="margin-top:10px">'+tsDlHtml()+'</div></div>'+
+ '<div class="tsCard" id="tsHisnCard">'+tsHisnHtml()+'</div>'+
 
  '<div class="tsCard"><h3>اختيار المقطع</h3>'+
  '<div class="tsLbl">السورة</div><select id="tsSurahSel" onchange="tsPick()">'+opts+'</select>'+
@@ -3029,10 +3056,11 @@ function renderTasmee(fromEvent){
  '<div class="tsSub">اتكلم بصوت واضح وقريب من التلفون، ووقف بين الآيات وقفة قصيرة.<br>اختبار المايك: سجّل، وقّف، واسمع تسجيلك عشان تتأكد إن صوتك واضح.</div></div>'+
 
  '<div id="tsResult"></div>'+
+ '<div id="tsHisnResult"></div>'+
  '<div class="tsCard"><div class="tsRow"><h3 style="flex:1">📌 أخطائي</h3>'+
  '<button class="tsBtn ghost" style="width:auto;margin:0" onclick="tsClearErrors()">مسح الكل</button></div>'+
  '<div id="tsErrList"></div></div>';
- tsRenderResult();tsRenderErrors();
+ tsRenderResult();tsRenderHisnResult();tsRenderErrors();
 }
 function tsUpdateDlUI(){var w=document.getElementById('tsDlWrap');
  if(w)w.innerHTML=tsDlHtml();tsUpdateMicUI();}
@@ -3061,7 +3089,7 @@ function tsPick(){
  tsFrom=Math.min(max,Math.max(1,parseInt(document.getElementById('tsFromIn').value,10)||1));
  tsTo=Math.min(max,Math.max(tsFrom,parseInt(document.getElementById('tsToIn').value,10)||tsFrom));
  if(tsListening)tsStopNative(true);
- tsResult=null;tsResultFinal=false;tsStatusMsg='';renderTasmee(true);
+ tsResult=null;tsResultFinal=false;tsStatusMsg='';tsHisnResult=null;tsHisnMsg='';renderTasmee(true);
 }
 function tsDownload(){
  var n=tsNative();if(!n)return;
@@ -3093,7 +3121,8 @@ function tsToggleMic(){
  var n=tsNative();if(!n||!tsState.modelReady||tsAnalyzing)return;
  if(tsListening){tsStatusMsg='';tsStopNative(false);return;}
  if(tsPlaying)tsStopPlayback();
- tsResult=null;tsResultFinal=false;tsSuppressStore=false;tsStatusMsg='جاري فتح الميكروفون…';
+ tsResult=null;tsResultFinal=false;tsSuppressStore=false;tsHisnResult=null;tsHisnMsg='';tsStatusMsg='جاري فتح الميكروفون…';
+ tsRenderHisnResult();
  tsLevel=0;tsSpeech=false;
  try{userStopAudio();audio.pause();}catch(e){}
  tsRenderResult();tsUpdateMicUI();
@@ -3111,6 +3140,101 @@ function tsStopPlayback(){
  var n=tsNative();
  if(n&&tsPlaying){try{n.tasmeeStopPlayback();}catch(e){}}
  tsPlaying=false;tsUpdateMicUI();}
+
+function tsHisnHtml(){
+ var h='<h3>ملاحظات التجويد الكاملة</h3>';
+ if(typeof RECITER!=='undefined'&&RECITER==='nourin'){
+  return h+'<div class="tsWarn" style="margin-top:6px">⚠ تحليل التجويد الكامل (HisnLabs) بيحكم برواية <b>حفص</b> بس، وتلاوة الشيخ نورين في هذا التطبيق برواية <b>الدوري</b> — عشان كدا ما مفعّل هنا، حتى ما يحكم على قراءة دوري صحيحة إنها خطأ. التسميع الأساسي فوق شغال زي ما هو.</div>';}
+ if(!tsHisnNative()){
+  return h+'<div class="tsSub">ملاحظات التجويد الكاملة محتاجة تحديث تطبيق الأندرويد — حدّث التطبيق عشان تظهر لك بعد التسميع.</div>';}
+ h+='<div class="tsSub">بعد ما تخلص التسميع، بيتحلّل تسجيلك آية آية وتظهر ملاحظات: <b style="color:#fff">المد، القلقلة، الإخفاء، الإقلاب، الغنة، الإدغام، الشدة والحروف</b>. مساعد للمراجعة، ما حكم نهائي ولا يغني عن شيخ، وما بيدخل في نسبتك ولا «أخطائي».</div>';
+ if(!tsHisn.supported){
+  return h+'<div class="tsWarn">⚠ التجويد الكامل غير مدعوم على هذا الجهاز — التسميع الأساسي شغال زي ما هو.</div>';}
+ if(tsHisn.ready&&!tsHisn.downloading){
+  h+='<div class="tsRow" style="margin-top:8px"><span class="tsChip ok" style="flex:1;text-align:center;padding:8px">✓ محمّل — يعمل بدون نت</span>'+
+   '<button class="tsBtn ghost" style="width:auto;margin:0" onclick="tsHisnDelete()">حذف الملف</button></div>';
+  if(tsState.hasRecording&&tsResultFinal&&!tsListening)
+   h+='<button class="tsBtn" id="tsHisnAnalyzeBtn" '+(tsHisnAnalyzing?'disabled':'')+' onclick="tsHisnAnalyze()">🔍 حلّل تجويد تسجيلك</button>';
+  return h;}
+ h+='<div class="tsSub" style="margin-top:6px">حمّل ملف التجويد <b style="color:#fff">مرة واحدة فقط — '+tsFmtMb(tsHisn.dlMb)+'MB</b> (بياخد '+tsFmtMb(tsHisn.phoneMb)+'MB على التلفون)، وبعدها التحليل يشتغل <b style="color:#fff">بدون نت</b>. التحميل اختياري — التسميع الأساسي وباقي التطبيق ما بيتأثروا.</div>';
+ if(tsHisnError)h+='<div class="tsWarn">⚠ '+tsEsc(tsHisnError)+'</div>';
+ if(tsHisn.downloading){
+  var pct=Math.max(0,Math.min(100,tsHisnDl.pct||0));
+  h+='<div class="tsBar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="tsDlMeta"><span>'+Math.round(pct)+'%</span>'+
+   '<span>'+tsFmtMb(tsHisnDl.mb)+' من '+tsFmtMb(tsHisnDl.totalMb||tsHisn.dlMb)+'MB</span></div>'+
+   '<button class="tsBtn gold" disabled>جاري التحميل…</button>'+
+   '<button class="tsBtn ghost" onclick="tsHisnCancelDl()">إلغاء التحميل</button>';
+ }else{
+  h+='<button class="tsBtn gold" onclick="tsHisnDownload()">⬇ '+
+   (tsHisnError?'حاول التحميل تاني':'تحميل ملف التجويد')+' — '+tsFmtMb(tsHisn.dlMb)+'MB مرة واحدة</button>';
+ }
+ return h;}
+function tsUpdateHisnUI(){var c=document.getElementById('tsHisnCard');
+ if(c)c.innerHTML=tsHisnHtml();}
+function tsHisnDownload(){
+ var n=tsHisnNative();if(!n)return;
+ tsHisnError='';tsHisnDl={pct:0,mb:0,totalMb:tsHisn.dlMb};tsHisn.downloading=true;
+ tsUpdateHisnUI();
+ try{n.hisnDownload();}catch(e){
+  tsHisn.downloading=false;tsHisnError='ما قدرنا نبدأ التحميل — حاول تاني.';tsUpdateHisnUI();}}
+function tsHisnCancelDl(){
+ var n=tsHisnNative();if(!n)return;
+ try{n.hisnCancelDownload();}catch(e){}
+ tsHisn.downloading=false;tsHisnDl={pct:0,mb:0,totalMb:tsHisn.dlMb};tsUpdateHisnUI();}
+function tsHisnDelete(){
+ var n=tsHisnNative();if(!n)return;
+ try{n.hisnDelete();}catch(e){}
+ tsHisn.ready=false;tsHisnResult=null;tsHisnMsg='';tsHisnError='';
+ tsUpdateHisnUI();tsRenderHisnResult();}
+function tsHisnAnalyze(){
+ var n=tsHisnNative();if(!n||tsHisnAnalyzing)return;
+ var surah=tsResultFinal&&tsResult?tsResult.surah:tsSurah;
+ var from=tsResultFinal&&tsResult?tsResult.from:tsFrom;
+ var to=tsResultFinal&&tsResult?tsResult.to:tsTo;
+ tsHisnAnalyzing=true;tsHisnMsg='';tsUpdateHisnUI();tsRenderHisnResult();
+ try{n.hisnAnalyze(surah,from,to);}
+ catch(e){tsHisnAnalyzing=false;tsHisnMsg='ما قدرنا نبدأ تحليل التجويد — حاول تاني.';
+  tsUpdateHisnUI();tsRenderHisnResult();}}
+function tsHisnWordText(surah,ayah,idx){
+ try{
+  var txt=(typeof ayahParts==='function')?ayahParts(surah,ayah).rest:'';
+  var tw=String(txt||'').split(/\s+/).filter(Boolean);
+  if(idx<tw.length)return tw[idx];
+ }catch(e){}
+ return '•••';}
+function tsRenderHisnResult(){
+ var box=document.getElementById('tsHisnResult');if(!box)return;
+ if(tsHisnAnalyzing){
+  box.innerHTML='<div class="tsCard"><h3>ملاحظات التجويد</h3>'+
+   '<div class="tsSub">جاري تحليل تجويد تسجيلك آية آية… ممكن ياخد ثواني حسب طول المقطع.</div></div>';
+  return;}
+ if(tsHisnMsg){
+  box.innerHTML='<div class="tsCard"><h3>ملاحظات التجويد</h3>'+
+   '<div class="tsWarn" style="margin-top:6px">⚠ '+tsEsc(tsHisnMsg)+'</div></div>';
+  return;}
+ var res=tsHisnResult;
+ if(!res){box.innerHTML='';return;}
+ var name=(window.S&&S[res.surah-1])?S[res.surah-1].name:res.surah;
+ var noteCount=0,html='';
+ (res.ayahs||[]).forEach(function(ay){
+  if(ay.skipped){
+   html+='<div class="tsWarn">آية '+ay.a+': '+tsEsc(ay.skipped)+'</div>';return;}
+  (ay.words||[]).forEach(function(x,i){
+   var notes=x.notes||[],madd=x.madd||[];
+   if(!notes.length&&!madd.length)return;
+   noteCount+=notes.length;
+   html+='<div class="tsNote"><span class="tag '+(notes.length?'qalqalah':'madd')+'">آية '+ay.a+'</span>'+
+    '<div><span class="w">'+tsEsc(tsHisnWordText(res.surah,ay.a,i))+'</span>'+
+    madd.map(function(m){return '<span class="tsMaddChip">'+tsEsc(m.name)+': '+m.heard+'</span>'}).join('')+
+    notes.map(function(t){return '<div>'+tsEsc(t)+'</div>'}).join('')+
+    '</div></div>';});});
+ box.innerHTML='<div class="tsCard"><h3>ملاحظات التجويد — '+tsEsc(name)+
+  ' ('+res.from+'–'+res.to+')</h3>'+
+  '<div class="tsSub">تحليل بعد التسميع برواية حفص — مساعد للمراجعة، ما حكم نهائي ولا يغني عن شيخ.</div>'+
+  (noteCount?html:'<div class="tsEmpty">ما في ملاحظات تجويد على المقطع دا — أحسنت، وواصل المراجعة مع شيخك.</div>'+html)+
+  '</div>';
+}
 function tsReasonLabel(reason){
  return {vowel:'حركة',madd:'مد',ghunnah:'غنة',qalqalah:'قلقلة'}[reason]||null;}
 function tsStoreErrors(){
@@ -3209,7 +3333,7 @@ window.onTasmee=function(ev){
  }else if(ev.type==='state'){
   tsApplyState(ev);
   if(tsListening)tsStatusMsg='';
-  tsUpdateDlUI();
+  tsUpdateDlUI();tsUpdateHisnUI();
  }else if(ev.type==='level'){
   tsLevel=Math.max(0,Math.min(1,+ev.level||0));tsSpeech=!!ev.speech;
   var wv=document.getElementById('tsWave');if(wv)wv.innerHTML=tsWaveHtml();
@@ -3224,10 +3348,32 @@ window.onTasmee=function(ev){
    tsStopRecTimer();tsLevel=0;tsSpeech=false;tsStatusMsg='';
    if(!tsSuppressStore){tsStoreErrors();tsRenderErrors();}
    tsSuppressStore=false;
-   tsRenderResult();tsUpdateMicUI();
+   tsState.hasRecording=true;
+   tsRenderResult();tsUpdateMicUI();tsUpdateHisnUI();
    var r=document.getElementById('tsResult');
    if(r&&r.scrollIntoView)r.scrollIntoView({behavior:'smooth',block:'start'});
   }else tsRenderResult();
+ }else if(ev.type==='hisnDownload'){
+  if(ev.state==='progress'||ev.state==='unzipping'||ev.state==='verifying'){
+   tsHisn.downloading=true;tsHisnError='';
+   tsHisnDl={pct:+ev.pct||0,mb:+ev.mb||0,totalMb:+ev.totalMb||tsHisn.dlMb};
+  }else if(ev.state==='done'){
+   tsHisn.downloading=false;tsHisn.ready=true;tsHisnError='';
+  }else if(ev.state==='cancelled'||ev.state==='idle'){
+   tsHisn.downloading=false;
+   if(ev.state==='idle')tsHisn.ready=false;
+  }else if(ev.state==='error'){
+   tsHisn.downloading=false;tsHisnError=tsErrorText(ev.error);}
+  tsUpdateHisnUI();
+ }else if(ev.type==='hisnProgress'){
+  tsHisnAnalyzing=true;tsHisnMsg='';tsUpdateHisnUI();tsRenderHisnResult();
+ }else if(ev.type==='hisnResult'){
+  tsHisnAnalyzing=false;tsHisnMsg='';
+  tsHisnResult={surah:ev.surah,from:ev.from,to:ev.to,ayahs:ev.ayahs||[]};
+  tsUpdateHisnUI();tsRenderHisnResult();
+ }else if(ev.type==='hisnError'){
+  tsHisnAnalyzing=false;tsHisnMsg=tsErrorText(ev.message);
+  tsUpdateHisnUI();tsRenderHisnResult();
  }else if(ev.type==='playback'){
   tsPlaying=!!ev.playing;tsUpdateMicUI();
  }else if(ev.type==='error'){
