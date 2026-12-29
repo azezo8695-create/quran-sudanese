@@ -1,1 +1,33 @@
-{"downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html", "message": "كان في خطأ في التطبيق واتعالج، حدّث للنسخة الجديدة: التلاوة تقف عند صوت تطبيق آخر مستمر أو مكالمة وتستأنف بصمت من نفس الموضع، واتصلحت رسالة التحديث مع زر «افحص عن تحديث» في الإعدادات. نزّل وثبّت فوق القديم بدون حذف.", "versionCode": 38, "versionName": "4.6"}
+{
+ "downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html",
+ "message": "كان في خطأ في التطبيق واتعالج، حدّث للنسخة الجديدة: التلاوة تقف عند صوت تطبيق آخر مستمر أو مكالمة وتستأنف بصمت من نفس الموضع، واتصلحت رسالة التحديث مع زر «افحص عن تحديث» في الإعدادات. نزّل وثبّت فوق القديم بدون حذف.",
+ "versionCode": 39,
+ "versionName": "4.7",
+ "downloads": {
+  "nourin": {
+   "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-nourin.apk",
+   "size": 178206962,
+   "sha256": "2445850cae65efc884727ec848751d0f971fa2e4e2b62414a783802ca42eefa2"
+  },
+  "ahmed": {
+   "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-ahmed.apk",
+   "size": 179361920,
+   "sha256": "e1f421bb51834c20367b33b5c95ce82eb1a56ecada9497d7e6062d5c3023d93f"
+  },
+  "hajali": {
+   "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-hajali.apk",
+   "size": 148904178,
+   "sha256": "cc0a4230faf21fd66f28901d0ae6222ce5f36654bfdff704a61bb7f8a7fda4d9"
+  },
+  "alzain": {
+   "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-alzain.apk",
+   "size": 127908082,
+   "sha256": "360c178ddf3367f0dba2ae973fc0d868b6000bbd2bfcd57ef20b9d2e6fd16616"
+  },
+  "maher": {
+   "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-maher.apk",
+   "size": 131557504,
+   "sha256": "3d88ec0ad6f6e8450a43bff083c404c8025e7554e8f044f5e131e9a06309957b"
+  }
+ }
+}
