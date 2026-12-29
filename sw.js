@@ -1,5 +1,5 @@
 /* قرآن كريم — قراء سودانية: PWA service worker */
-var CACHE='quran-sudanese-v20';
+var CACHE='quran-sudanese-v21';
 var SHELL=['.','index.html','manifest.webmanifest','quran.js','tajweed.js','tafsir.js','nawawi.js','timings.js','hisn.js',
  'ScheherazadeNew-Regular.woff2','ScheherazadeNew-Bold.woff2',
  'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',
