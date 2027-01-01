@@ -1,13 +1,13 @@
 {
  "downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html",
- "message": "تحديث جديد 4.8: سبحة فخمة، عدّاد متبقي رمضان، مشغل سورة شغال تحت وانت في المصحف مع متبقي الصلاة، وإصلاحات. ومن النسخة دي التحديثات الجاية تنزّل الجزء المعدّل بس بدون إعادة الصوت. نزّل وثبّت فوق القديم بدون حذف.",
- "versionCode": 40,
- "versionName": "4.8",
+ "message": "في تحديث جديد 4.9. نزّل وثبّت فوق القديم بدون حذف.",
+ "versionCode": 41,
+ "versionName": "4.9",
  "downloads": {
   "hassan": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-hassan.apk",
    "size": 134224114,
-   "sha256": "b25bfa5c58debad85281a5f977073fc64ce1bc16560a6460e7e1ede730e9b442"
+   "sha256": "c0283726e96c5ea459cd624e373d21f2da6d081f16a3fb9eddb4ddb92443ee7f"
   }
  }
 }

@@ -1,33 +1,33 @@
 {
  "downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html",
- "message": "تحديث جديد 4.8: سبحة فخمة، عدّاد متبقي رمضان، مشغل سورة شغال تحت وانت في المصحف مع متبقي الصلاة، وإصلاحات. ومن النسخة دي التحديثات الجاية تنزّل الجزء المعدّل بس بدون إعادة الصوت. نزّل وثبّت فوق القديم بدون حذف.",
- "versionCode": 40,
- "versionName": "4.8",
+ "message": "في تحديث جديد 4.9. نزّل وثبّت فوق القديم بدون حذف.",
+ "versionCode": 41,
+ "versionName": "4.9",
  "downloads": {
   "nourin": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-nourin.apk",
    "size": 178215154,
-   "sha256": "306a71f6e2c355eeff94a6d903f2d8ab68223145c364f2e27f487d7302542937"
+   "sha256": "0f3e40372d7c0ba82059fd3f49caf2092331c6ea6520467d03ec21ac928cd3a8"
   },
   "ahmed": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-ahmed.apk",
    "size": 179370112,
-   "sha256": "1b6dd6a72553575f9b4b2f02101b9bf56a99542afdf8344e3d0f1e8e0ae87bb8"
+   "sha256": "9d96a1347bd566a456c6f4215d0b3c5a62a8ec8460590d13147fcc8fa3232d78"
   },
   "hajali": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-hajali.apk",
    "size": 148908274,
-   "sha256": "d77812e80d50f0681ed485a8837787cbc48f44b8771b5b9d645620a07d07b429"
+   "sha256": "b542e59b37d2b3f7bfa2de388eee71c385c608e798a52e86ccbb60520ef2a667"
   },
   "alzain": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-alzain.apk",
    "size": 127916274,
-   "sha256": "76c32906bf7581bb5a25fab0eca18e625e0e720c35ff8394e6eb4902746953fa"
+   "sha256": "8bd7b69ac34ae23809a6ac385eeb84f142ade3a85bcd10e769a5c2cd0f82b7d7"
   },
   "maher": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-maher.apk",
    "size": 131565696,
-   "sha256": "7a074602d0f47a3031851a0f297ffc3203bad53b3b325d60380fd7ffc0529089"
+   "sha256": "669992c8557f5ed4922675165602462c852ff44b87cd98b85b9548ae7c2ed8b7"
   }
  }
 }
