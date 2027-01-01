@@ -1,33 +1,33 @@
 {
  "downloadPage": "https://azezo8695-create.github.io/quran-sudanese/download.html",
- "message": "كان في خطأ في التطبيق واتعالج، حدّث للنسخة الجديدة: التلاوة تقف عند صوت تطبيق آخر مستمر أو مكالمة وتستأنف بصمت من نفس الموضع، واتصلحت رسالة التحديث مع زر «افحص عن تحديث» في الإعدادات. نزّل وثبّت فوق القديم بدون حذف.",
- "versionCode": 39,
- "versionName": "4.7",
+ "message": "تحديث جديد 4.8: سبحة فخمة، عدّاد متبقي رمضان، مشغل سورة شغال تحت وانت في المصحف مع متبقي الصلاة، وإصلاحات. ومن النسخة دي التحديثات الجاية تنزّل الجزء المعدّل بس بدون إعادة الصوت. نزّل وثبّت فوق القديم بدون حذف.",
+ "versionCode": 40,
+ "versionName": "4.8",
  "downloads": {
   "nourin": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-nourin.apk",
-   "size": 178206962,
-   "sha256": "2445850cae65efc884727ec848751d0f971fa2e4e2b62414a783802ca42eefa2"
+   "size": 178215154,
+   "sha256": "306a71f6e2c355eeff94a6d903f2d8ab68223145c364f2e27f487d7302542937"
   },
   "ahmed": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-ahmed.apk",
-   "size": 179361920,
-   "sha256": "e1f421bb51834c20367b33b5c95ce82eb1a56ecada9497d7e6062d5c3023d93f"
+   "size": 179370112,
+   "sha256": "1b6dd6a72553575f9b4b2f02101b9bf56a99542afdf8344e3d0f1e8e0ae87bb8"
   },
   "hajali": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-hajali.apk",
-   "size": 148904178,
-   "sha256": "cc0a4230faf21fd66f28901d0ae6222ce5f36654bfdff704a61bb7f8a7fda4d9"
+   "size": 148908274,
+   "sha256": "d77812e80d50f0681ed485a8837787cbc48f44b8771b5b9d645620a07d07b429"
   },
   "alzain": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-alzain.apk",
-   "size": 127908082,
-   "sha256": "360c178ddf3367f0dba2ae973fc0d868b6000bbd2bfcd57ef20b9d2e6fd16616"
+   "size": 127916274,
+   "sha256": "76c32906bf7581bb5a25fab0eca18e625e0e720c35ff8394e6eb4902746953fa"
   },
   "maher": {
    "url": "https://github.com/azezo8695-create/quran-sudanese/releases/download/v4.0/quran-maher.apk",
-   "size": 131557504,
-   "sha256": "3d88ec0ad6f6e8450a43bff083c404c8025e7554e8f044f5e131e9a06309957b"
+   "size": 131565696,
+   "sha256": "7a074602d0f47a3031851a0f297ffc3203bad53b3b325d60380fd7ffc0529089"
   }
  }
 }
